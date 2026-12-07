@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<title>Muscle &amp; Movement — 3D Anatomy Studio</title>
+<style>
+  :root{
+    --bg:#0a1019; --panel:#111a28; --panel2:#16202f; --line:#243146; --ink:#e8eef8;
+    --muted:#8fa0b8; --prime:#d93b2f; --helper:#e8892b; --stab:#2f86d8; --ok:#3aa76d;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+  header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+  header h1{font-size:15px;margin:0;font-weight:650;letter-spacing:.2px}
+  header .sub{font-size:11.5px;color:var(--muted)}
+  .warn{margin-left:auto;font-size:11px;color:#f0c46a;background:rgba(240,196,106,.1);border:1px solid rgba(240,196,106,.25);padding:4px 9px;border-radius:999px}
+  main{flex:1;display:flex;min-height:0}
+  #stage{flex:1;position:relative;min-width:0;background:radial-gradient(120% 90% at 50% 10%,#16233a 0%,#0a1019 70%)}
+  #stage canvas{display:block;width:100%;height:100%}
+  .overlay{position:absolute;pointer-events:none}
+  #hint{left:12px;bottom:12px;font-size:11.5px;color:var(--muted);background:rgba(10,16,25,.72);padding:5px 10px;border-radius:8px;border:1px solid var(--line)}
+  #legend{left:12px;top:12px;font-size:11.5px;color:var(--muted);background:rgba(10,16,25,.72);padding:7px 11px;border-radius:8px;border:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap}
+  #legend span{display:flex;align-items:center;gap:5px}
+  #legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+  #viewbar{right:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  #viewbar button{pointer-events:auto;background:rgba(17,26,40,.85);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:11.5px;cursor:pointer}
+  #viewbar button:hover{border-color:var(--stab)}
+  #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted);background:var(--bg);z-index:5}
+  #loading b{display:block;font-weight:600;color:var(--ink);margin-bottom:6px;text-align:center}
+  #loading .bar{width:210px;height:4px;background:var(--line);border-radius:2px;margin:10px auto 0;overflow:hidden}
+  #loading .bar i{display:block;height:100%;width:35%;background:var(--prime);animation:sl 1.1s ease-in-out infinite}
+  @keyframes sl{0%{margin-left:-35%}100%{margin-left:100%}}
+  #tip{position:absolute;pointer-events:none;background:rgba(8,13,20,.92);border:1px solid var(--line);color:var(--ink);font-size:11.5px;padding:4px 8px;border-radius:6px;transform:translate(10px,10px);display:none;z-index:6;white-space:nowrap}
+  aside{width:390px;flex:none;display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--panel);min-height:0}
+  .tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--panel);scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:none;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font-size:12.5px;padding:10px 13px;cursor:pointer;font-family:inherit}
+  .tabs button.on{color:var(--ink);border-bottom-color:var(--prime)}
+  #panes{flex:1;overflow-y:auto;min-height:0;padding:12px}
+  .pane{display:none} .pane.on{display:block}
+  .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .filters button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:4px 10px;font-size:11.5px;cursor:pointer;font-family:inherit}
+  .filters button.on{background:var(--prime);border-color:var(--prime);color:#fff}
+  .exlist{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;max-height:38vh;overflow-y:auto;padding-right:2px}
+  .ex{display:flex;align-items:center;gap:8px;background:none;border:1px solid transparent;border-radius:8px;padding:7px 9px;cursor:pointer;color:var(--ink);font-size:12.5px;text-align:left;font-family:inherit}
+  .ex:hover{background:var(--panel2)}
+  .ex.on{background:rgba(217,59,47,.14);border-color:rgba(217,59,47,.45)}
+  .ex .ct{margin-left:auto;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .detail{border:1px solid var(--line);border-radius:10px;padding:11px;background:var(--panel2)}
+  .detail h3{margin:0 0 2px;font-size:15px}
+  .detail .cat{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+  .mchips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}
+  .mchip{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid}
+  .mchip.p{color:#ffb3ac;border-color:rgba(217,59,47,.6);background:rgba(217,59,47,.12)}
+  .mchip.h{color:#ffd0a0;border-color:rgba(232,137,43,.6);background:rgba(232,137,43,.12)}
+  .mchip.s{color:#a8d1f8;border-color:rgba(47,134,216,.6);background:rgba(47,134,216,.12)}
+  .detail ol{margin:8px 0;padding-left:18px;font-size:12.5px;line-height:1.55;color:#cfdaea}
+  .detail .note{font-size:12px;line-height:1.5;margin-top:7px;padding:7px 9px;border-radius:8px}
+  .note.tip{background:rgba(58,167,109,.1);border-left:2px solid var(--ok);color:#c8e8d6}
+  .note.cau{background:rgba(232,137,43,.1);border-left:2px solid var(--helper);color:#f3dcc0}
+  .play{margin-top:9px;background:var(--prime);border:0;color:#fff;border-radius:8px;padding:7px 12px;font-size:12px;cursor:pointer;font-family:inherit}
+  .play.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+  .cards{display:flex;flex-direction:column;gap:9px}
+  .card{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:10px 11px;cursor:pointer}
+  .card:hover{border-color:#3a4c68}
+  .card h4{margin:0 0 6px;font-size:13px;display:flex;align-items:center;gap:7px}
+  .card .pick{margin-left:auto;font-size:10px;color:var(--muted);font-weight:400}
+  .card ul{margin:0;padding:0;list-style:none;font-size:12.3px;line-height:1.55}
+  .card li{padding-left:14px;position:relative;color:#cfdaea}
+  .card li.do::before{content:"✓";position:absolute;left:0;color:var(--ok)}
+  .card li.dont::before{content:"✕";position:absolute;left:0;color:var(--prime)}
+  .card .note{margin-top:7px;font-size:11.8px;color:var(--muted);line-height:1.5;border-top:1px solid var(--line);padding-top:6px}
+  .pgroups{margin-bottom:6px}
+  .pgroups h4{margin:12px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted)}
+  .slider{margin-bottom:9px}
+  .slider label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;color:#cfdaea}
+  .slider label b{font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;background:var(--line);border-radius:3px;outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--prime);cursor:pointer;border:2px solid #0a1019}
+  input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--prime);cursor:pointer;border:2px solid #0a1019}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:10px}
+  .seg button{background:none;border:0;color:var(--muted);font-size:11.5px;padding:5px 11px;cursor:pointer;font-family:inherit}
+  .seg button.on{background:var(--panel2);color:var(--ink)}
+  .active{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  .active h4{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted)}
+  .actline{font-size:11.8px;line-height:1.5;margin-bottom:5px}
+  .actline b{font-weight:600}
+  .rowbtns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+  .rowbtns button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:5px 10px;font-size:11.5px;cursor:pointer;font-family:inherit}
+  .rowbtns button:hover{border-color:var(--stab)}
+  .chips{display:flex;flex-wrap:wrap;gap:5px}
+  .chips button{background:none;border:1px solid var(--line);color:#cfdaea;border-radius:999px;padding:4px 9px;font-size:11.5px;cursor:pointer;font-family:inherit}
+  .chips button.on{background:var(--prime);border-color:var(--prime);color:#fff}
+  .chips button.bone{color:#b9b39c;border-color:#3b3a30}
+  .chips button.bone.on{background:#8c8467;border-color:#8c8467;color:#111}
+  .hintline{font-size:11.5px;color:var(--muted);line-height:1.5;margin:0 0 9px}
+  footer{padding:6px 16px;border-top:1px solid var(--line);font-size:10.5px;color:#63768f;background:var(--panel)}
+  @media (max-width:860px){
+    main{flex-direction:column}
+    #stage{flex:none;height:46vh}
+    aside{width:100%;flex:1;border-left:0;border-top:1px solid var(--line)}
+    header .sub{display:none}
+    .exlist{max-height:none}
+  }
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<header>
+  <h1>Muscle &amp; Movement — 3D Anatomy Studio</h1>
+  <span class="sub">realistic human rig · 261 muscles, bones &amp; tendons · rotate, zoom, pose</span>
+  <span class="warn">Educational only — not medical advice</span>
+</header>
+
+<main>
+  <div id="stage">
+    <div id="loading"><div><b>Loading 3D anatomy…</b>261 muscles &amp; bones<span class="bar"><i></i></span></div></div>
+    <div id="legend" class="overlay">
+      <span><i style="background:#d93b2f"></i>Prime mover</span>
+      <span><i style="background:#e8892b"></i>Helper</span>
+      <span><i style="background:#2f86d8"></i>Stabilizer</span>
+    </div>
+    <div id="viewbar" class="overlay">
+      <button data-view="front">Front</button>
+      <button data-view="back">Back</button>
+      <button data-view="left">Left</button>
+      <button data-view="right">Right</button>
+      <button data-view="skin" id="skinBtn">Skin</button>
+      <button data-view="reset">Reset</button>
+    </div>
+    <div id="hint" class="overlay">drag = rotate · scroll / pinch = zoom · right-drag = pan · click a muscle for its name</div>
+    <div id="tip"></div>
+  </div>
+
+  <aside>
+    <nav class="tabs" id="tabs">
+      <button data-pane="moves" class="on">Movements</button>
+      <button data-pane="pose">Pose</button>
+      <button data-pane="muscles">Muscles</button>
+      <button data-pane="hurt">If hurt</button>
+      <button data-pane="preg">Pregnancy</button>
+      <button data-pane="remedy">Remedies</button>
+    </nav>
+    <div id="panes">
+      <section class="pane on" id="pane-moves">
+        <p class="hintline">Pick a movement — the muscles it works light up on the 3D body.</p>
+        <div class="filters" id="filters"></div>
+        <div class="exlist" id="exlist"></div>
+        <div class="detail" id="detail"><div class="cat">Select a movement</div><h3>Choose an exercise above</h3><p class="hintline">Red = prime mover, orange = helper, blue = stabilizer.</p></div>
+      </section>
+
+      <section class="pane" id="pane-pose">
+        <p class="hintline">Move any joint and the muscles doing the work light up as you go.</p>
+        <div class="seg" id="sideSel">
+          <button data-side="both" class="on">Both sides</button>
+          <button data-side="right">Right</button>
+          <button data-side="left">Left</button>
+        </div>
+        <div class="pgroups" id="sliders"></div>
+        <div class="rowbtns"><button id="resetPose">Reset pose</button><button id="standPose">Standing pose</button></div>
+        <div class="active" id="activeBox"></div>
+      </section>
+
+      <section class="pane" id="pane-muscles">
+        <p class="hintline">Tap a muscle group to light it on the body (tap again to clear).</p>
+        <div class="chips" id="groupchips"></div>
+        <div class="rowbtns"><button id="clearHL">Clear highlights</button><button id="isolateBtn">Isolate view</button></div>
+      </section>
+
+      <section class="pane" id="pane-hurt"><p class="hintline">Gentle options and what to avoid. Tap a card to see the muscles involved.</p><div class="cards" id="hurtcards"></div></section>
+      <section class="pane" id="pane-preg"><p class="hintline">General guidance from standard prenatal exercise advice (e.g. ACOG). Check with your own provider.</p><div class="cards" id="pregcards"></div></section>
+      <section class="pane" id="pane-remedy"><p class="hintline">Everyday aches and what usually helps.</p><div class="cards" id="remedycards"></div></section>
+    </div>
+  </aside>
+</main>
+<footer id="credit">3D model: human-muscle-rig © 2026 Robin Neubauer, CC BY 4.0 · adapted from BodyParts3D © Database Center for Life Science, CC BY 4.0</footer>
+
+<script id="appData" type="application/json">__APPDATA__</script>
+<script id="modelData" type="text/plain">__MODELB64__</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const APP = JSON.parse(document.getElementById('appData').textContent);
+const {STRUCTS, GROUPS, EX, INJURY, PREGNANCY, REMEDIES, PAL, LAYERS, JOINTMETA} = APP;
+
+// ---------- palette painting ----------
+const cellOf = new Map();          // structure id -> palette cell
+const byBase = new Map();          // base name -> [ids]
+const cellToStruct = new Map();    // cell -> structure
+for(const s of STRUCTS){
+  cellOf.set(s.id, s.cell);
+  cellToStruct.set(s.cell, s);
+  if(!byBase.has(s.base)) byBase.set(s.base, []);
+  byBase.get(s.base).push(s.id);
+}
+
+let paletteTex, pixels, mixer=null, model=null, skinned=null, shellMesh=null;
+const meshes = [];
+const clips = new Map();
+const COL = {prime:[214,52,44], helper:[226,131,40], stab:[44,124,214], bone:[196,190,168]};
+const DEFAULT_COL = {};
+const LAYER_TINT = {muscles:[176,106,96], bones:[236,229,208], connective:[208,212,222], shell:[214,176,160]};
+for(const l of LAYERS){ if(LAYER_TINT[l.id]) l.defaultColor = LAYER_TINT[l.id]; DEFAULT_COL[l.id] = l.defaultColor; }
+
+function paintCell(cell, rgb){
+  const {cellPixels, rows, width, shadeMin} = PAL;
+  for(let row=0; row<rows; row++){
+    const f = shadeMin + (1-shadeMin)*(rows===1?1:row/(rows-1));
+    for(let p=0; p<cellPixels; p++){
+      const i = (row*width + cell*cellPixels + p)*4;
+      pixels[i]=Math.round(rgb[0]*f); pixels[i+1]=Math.round(rgb[1]*f); pixels[i+2]=Math.round(rgb[2]*f); pixels[i+3]=255;
+    }
+  }
+}
+function paintDefaults(){
+  for(const l of LAYERS) for(let c=l.cells[0]; c<=l.cells[1]; c++) paintCell(c, l.defaultColor);
+}
+let highlight = new Map();  // structure id -> 'prime' | 'helper' | 'stab'
+function applyHighlight(){
+  paintDefaults();
+  for(const [id, level] of highlight){
+    const c = cellOf.get(id);
+    if(c!==undefined) paintCell(c, COL[level] || COL.prime);
+  }
+  if(paletteTex) paletteTex.needsUpdate = true;
+}
+
+// muscle key -> structure bases
+const KEY2BASE = {
+  neck:['sternocleidomastoid','scalenes','splenius','semispinalis_capitis','levator_scapulae'],
+  chest:['pectoralis_major_clavicular','pectoralis_major_sternocostal','pectoralis_major_abdominal'],
+  antDelts:['deltoid_anterior'], medDelts:['deltoid_lateral'], postDelts:['deltoid_posterior'],
+  biceps:['biceps_brachii_long','biceps_brachii_short','brachialis'],
+  triceps:['triceps_long','triceps_lateral','triceps_medial'],
+  forearms:['brachioradialis','flexor_carpi_radialis','flexor_carpi_ulnaris','extensor_carpi_radialis_longus','extensor_carpi_radialis_brevis','extensor_carpi_ulnaris','palmaris_longus','flexor_digitorum_superficialis'],
+  abs:['rectus_abdominis'], obliques:['external_oblique','internal_oblique'],
+  hipFlexors:['iliacus','psoas_major','sartorius','tensor_fasciae_latae'],
+  quads:['rectus_femoris','vastus_lateralis','vastus_medialis','vastus_intermedius'],
+  adductors:['adductor_longus','adductor_brevis','adductor_magnus','gracilis','pectineus'],
+  tibialis:['tibialis_anterior'],
+  traps:['trapezius_upper','trapezius_middle','trapezius_lower'],
+  lats:['latissimus_dorsi','teres_major'], rhomboids:['rhomboids'],
+  erector:['erector_spinae','deep_spinal_muscles'],
+  glutes:['gluteus_maximus'], hipAbductors:['gluteus_medius','gluteus_minimus'],
+  hamstrings:['biceps_femoris_long','biceps_femoris_short','semitendinosus','semimembranosus'],
+  calves:['gastrocnemius_medial','gastrocnemius_lateral','soleus'],
+  deepCalf:['soleus','tibialis_posterior','popliteus'],
+  shins:['tibialis_anterior'], peroneals:['fibularis_longus','fibularis_brevis'],
+  rotator:['supraspinatus','infraspinatus','subscapularis','teres_minor'],
+  deepCore:['transversus_abdominis','pelvic_floor'],
+  pelvic:['pelvic_floor'],
+  handMuscles:['thenar_muscles','hypothenar_muscles','lumbricals_hand','interossei_hand'],
+  footMuscles:['flexor_hallucis_brevis','extensor_hallucis_brevis','interossei_foot','abductor_hallucis'],
+  deepHip:['deep_hip_rotators','piriformis'],
+  quadLumbar:['quadratus_lumborum']
+};
+function idsFor(key, side){
+  const bases = KEY2BASE[key];
+  if(!bases) return [];
+  const out=[];
+  for(const b of bases) for(const id of (byBase.get(b)||[])){
+    if(side==='right' && /_l$/.test(id)) continue;
+    if(side==='left'  && /_r$/.test(id)) continue;
+    out.push(id);
+  }
+  return out;
+}
+function setHighlightMap(map){ highlight = map; applyHighlight(); }
+function clearHighlight(){ highlight = new Map(); applyHighlight(); }
+function highlightKeys(prime, helper, stab, side){
+  const h = new Map();
+  const put=(keys,lvl)=>{ (keys||[]).forEach(k=> idsFor(k, side).forEach(id=>{ if(!h.has(id)) h.set(id,lvl); })); };
+  put(stab,'stab'); put(helper,'helper'); put(prime,'prime');
+  setHighlightMap(h);
+}
+
+// ---------- scene ----------
+const stage = document.getElementById('stage');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(34, 1, 0.01, 40);
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+stage.appendChild(renderer.domElement);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.minDistance = 0.5; controls.maxDistance = 4.2;
+controls.maxPolarAngle = Math.PI*0.98;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x2a3244, 2.0));
+const key = new THREE.DirectionalLight(0xffffff, 1.7); key.position.set(1.6,2.4,2.2); scene.add(key);
+const fill = new THREE.DirectionalLight(0xbfd4ff, 0.85); fill.position.set(-2,-0.4,-1.6); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffd7c4, 0.5); rim.position.set(0,1.4,-2.4); scene.add(rim);
+
+let home = {target:new THREE.Vector3(0,0.92,0), dist:2.4};
+function resize(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  camera.aspect = w/h; camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false);
+}
+window.addEventListener('resize', resize);
+
+// ---------- pose engine ----------
+const bones = new Map();
+const rest = new Map();
+const jointMeta = new Map(JOINTMETA.map(j=>[j.name, j]));
+const spineBones = ['spine_01','spine_02','spine_03','spine_04','spine_05'];
+const fingerChains = ['index','middle','ring','little'].flatMap(f=>[1,2,3].map(n=>[f+'_0'+n]));
+
+const POSE = [
+ {id:'spineBend', label:'Bend forward / back', min:-30, max:55, def:0, group:'Spine & neck',
+  bones: spineBones.map(b=>({bone:b, dof:'flexion', f:0.2})),
+  pos:{prime:['abs'], helper:['obliques','hipFlexors'], stab:['deepCore']},
+  neg:{prime:['erector'], helper:['glutes','quadLumbar'], stab:['deepCore']}},
+ {id:'spineSide', label:'Side bend', min:-30, max:30, def:0, group:'Spine & neck',
+  bones: spineBones.map(b=>({bone:b, dof:'side_bend', f:0.2})),
+  pos:{prime:['obliques','quadLumbar'], helper:['erector'], stab:['deepCore']},
+  neg:{prime:['obliques','quadLumbar'], helper:['erector'], stab:['deepCore']}},
+ {id:'spineTwist', label:'Twist torso', min:-30, max:30, def:0, group:'Spine & neck',
+  bones: spineBones.map(b=>({bone:b, dof:'rotation', f:0.2})),
+  pos:{prime:['obliques'], helper:['erector','deepCore'], stab:['glutes']},
+  neg:{prime:['obliques'], helper:['erector','deepCore'], stab:['glutes']}},
+ {id:'headNod', label:'Nod head (yes)', min:-25, max:25, def:0, group:'Spine & neck',
+  bones:[{bone:'neck_01',dof:'flexion',f:0.35},{bone:'neck_02',dof:'flexion',f:0.35},{bone:'head',dof:'flexion',f:0.3}],
+  pos:{prime:['neck'], helper:[], stab:['traps']},
+  neg:{prime:['neck'], helper:['traps'], stab:['deepCore']}},
+ {id:'headTurn', label:'Turn head (no)', min:-35, max:35, def:0, group:'Spine & neck',
+  bones:[{bone:'neck_01',dof:'rotation',f:0.35},{bone:'neck_02',dof:'rotation',f:0.35},{bone:'head',dof:'rotation',f:0.3}],
+  pos:{prime:['neck'], helper:['traps'], stab:[]},
+  neg:{prime:['neck'], helper:['traps'], stab:[]}},
+
+ {id:'armForward', label:'Raise arms forward', min:-20, max:150, def:0, group:'Shoulders & arms',
+  bones:[{bone:'upper_arm',dof:'flexion',f:1,side:'both'}],
+  pos:{prime:['antDelts'], helper:['chest'], stab:['traps','abs']},
+  neg:{prime:['lats','triceps'], helper:['postDelts'], stab:['abs']}},
+ {id:'armOut', label:'Raise arms out to the side', min:0, max:160, def:0, group:'Shoulders & arms',
+  bones:[{bone:'upper_arm',dof:'abduction',f:1,side:'both'}],
+  pos:{prime:['medDelts'], helper:['traps','rotator'], stab:['abs']},
+  neg:{prime:['medDelts'], helper:['traps'], stab:['abs']}},
+ {id:'armAcross', label:'Arms across the chest', min:-40, max:60, def:0, group:'Shoulders & arms',
+  bones:[{bone:'upper_arm',dof:'horizontal',f:1,side:'both'}],
+  pos:{prime:['chest'], helper:['antDelts'], stab:['rhomboids']},
+  neg:{prime:['postDelts','rhomboids'], helper:['traps'], stab:['rotator']}},
+ {id:'armRotate', label:'Rotate shoulder (out / in)', min:-60, max:60, def:0, group:'Shoulders & arms',
+  bones:[{bone:'upper_arm',dof:'rotation',f:1,side:'both'}],
+  pos:{prime:['rotator'], helper:['postDelts'], stab:['traps']},
+  neg:{prime:['rotator'], helper:['chest','lats'], stab:['traps']}},
+ {id:'elbow', label:'Bend elbows', min:0, max:145, def:0, group:'Shoulders & arms',
+  bones:[{bone:'forearm',dof:'flexion',f:1,side:'both'}],
+  pos:{prime:['biceps'], helper:['forearms'], stab:['triceps']},
+  neg:{prime:['biceps'], helper:['forearms'], stab:[]}},
+ {id:'wrist', label:'Bend wrists', min:-45, max:55, def:0, group:'Shoulders & arms',
+  bones:[{bone:'hand',dof:'flexion',f:1,side:'both'}],
+  pos:{prime:['forearms'], helper:['handMuscles'], stab:[]},
+  neg:{prime:['forearms'], helper:['handMuscles'], stab:[]}},
+ {id:'fingers', label:'Curl fingers (grip)', min:0, max:80, def:0, group:'Shoulders & arms',
+  bones: fingerChains.flatMap(c=>[{bone:c+'_r',dof:'flexion',f:0.34},{bone:c+'_l',dof:'flexion',f:0.34}]),
+  pos:{prime:['forearms'], helper:['handMuscles'], stab:[]},
+  neg:{prime:['forearms'], helper:['handMuscles'], stab:[]}},
+
+ {id:'hipFlex', label:'Raise knee', min:-20, max:115, def:0, group:'Hips & legs',
+  bones:[{bone:'thigh',dof:'flexion',f:1,side:'both'}],
+  pos:{prime:['hipFlexors'], helper:['quads'], stab:['deepCore']},
+  neg:{prime:['glutes'], helper:['hamstrings'], stab:['deepCore']}},
+ {id:'hipAbduct', label:'Legs out to the side', min:0, max:45, def:0, group:'Hips & legs',
+  bones:[{bone:'thigh',dof:'abduction',f:1,side:'both'}],
+  pos:{prime:['hipAbductors'], helper:['hipFlexors'], stab:['deepCore']},
+  neg:{prime:['hipAbductors'], helper:['adductors'], stab:['deepCore']}},
+ {id:'hipRotate', label:'Rotate hips (in / out)', min:-40, max:40, def:0, group:'Hips & legs',
+  bones:[{bone:'thigh',dof:'rotation',f:1,side:'both'}],
+  pos:{prime:['deepHip'], helper:['glutes'], stab:['deepCore']},
+  neg:{prime:['deepHip'], helper:['adductors'], stab:['deepCore']}},
+ {id:'knee', label:'Bend knees', min:0, max:135, def:0, group:'Hips & legs',
+  bones:[{bone:'shin',dof:'flexion',f:1,side:'both'}],
+  pos:{prime:['hamstrings'], helper:['calves'], stab:['deepHip']},
+  neg:{prime:['hamstrings'], helper:['calves'], stab:[]}},
+ {id:'ankleDown', label:'Point toes down', min:0, max:45, def:0, group:'Hips & legs',
+  bones:[{bone:'foot',dof:'dorsiflexion',f:-1,side:'both'}],
+  pos:{prime:['calves'], helper:['peroneals'], stab:['deepCalf']},
+  neg:{prime:['calves'], helper:['peroneals'], stab:[]}},
+ {id:'ankleUp', label:'Toes up', min:0, max:22, def:0, group:'Hips & legs',
+  bones:[{bone:'foot',dof:'dorsiflexion',f:1,side:'both'}],
+  pos:{prime:['shins'], helper:['footMuscles'], stab:[]},
+  neg:{prime:['shins'], helper:['footMuscles'], stab:[]}},
+ {id:'ankleInvert', label:'Turn foot inward', min:0, max:25, def:0, group:'Hips & legs',
+  bones:[{bone:'foot',dof:'inversion',f:1,side:'both'}],
+  pos:{prime:['deepCalf'], helper:['shins'], stab:[]},
+  neg:{prime:['peroneals'], helper:['footMuscles'], stab:[]}},
+];
+POSE.forEach(p=>{ p.value = 0; });
+
+function boneName(entry, side){
+  // entry.bone may be a full name or a base needing a side suffix
+  if(/_(r|l)$/.test(entry.bone)) return entry.bone;
+  if(entry.bone.startsWith('upper_arm') || entry.bone.startsWith('forearm') || entry.bone.startsWith('hand') || entry.bone.startsWith('thigh') || entry.bone.startsWith('shin') || entry.bone.startsWith('foot')){
+    const s = side==='left' ? '_l' : '_r';
+    return entry.bone + s;
+  }
+  return entry.bone;
+}
+function applyPose(){
+  // reset to rest
+  for(const [name, b] of bones) b.quaternion.copy(rest.get(name));
+  const side = currentSide;
+  for(const p of POSE){
+    const deg = p.value;
+    if(!deg) continue;
+    for(const e of p.bones){
+      let targets = [];
+      if(e.side === 'both' || (e.side===undefined)) targets = side==='both' ? ['right','left'] : [side];
+      else targets = [e.side];
+      for(const sd of targets){
+        const name = boneName(e, sd);
+        const b = bones.get(name);
+        const jm = jointMeta.get(name);
+        if(!b || !jm || !jm.dof || !jm.dof[e.dof]) continue;
+        const ax = jm.dof[e.dof];
+        const axis = new THREE.Vector3(ax[0],ax[1],ax[2]).normalize();
+        let ang = deg * e.f;
+        const lim = jm.limits && jm.limits[e.dof] ? jm.limits[e.dof].limit : null;
+        const radians = THREE.MathUtils.degToRad(ang);
+        const dq = new THREE.Quaternion().setFromAxisAngle(axis, radians);
+        b.quaternion.multiply(dq);
+      }
+    }
+  }
+}
+function poseHighlight(){
+  const h = new Map();
+  const side = currentSide;
+  let any = false;
+  for(const p of POSE){
+    if(!p.value) continue;
+    any = true;
+    const spec = p.value > 0 ? p.pos : p.neg;
+    const mag = Math.min(1, Math.abs(p.value) / Math.max(15, p.max*0.75));
+    const put=(keys,lvl)=>{ (keys||[]).forEach(k=> idsFor(k, side==='both'?undefined:side).forEach(id=>{ if(!h.has(id)) h.set(id,lvl); })); };
+    put(spec.stab,'stab'); put(spec.helper,'helper'); put(spec.prime,'prime');
+  }
+  if(any) setHighlightMap(h); else clearHighlight();
+}
+function resetPoseValues(){
+  POSE.forEach(p=>{p.value=0;});
+  document.querySelectorAll('#sliders input').forEach(i=>{i.value=0;});
+  document.querySelectorAll('#sliders b[data-v]').forEach(b=>{b.textContent='0°';});
+}
+function activeList(){
+  const box = document.getElementById('activeBox');
+  if(!box) return;
+  const groups = {prime:new Set(), helper:new Set(), stab:new Set()};
+  for(const p of POSE){
+    if(!p.value) continue;
+    const spec = p.value > 0 ? p.pos : p.neg;
+    for(const lvl of ['prime','helper','stab']) (spec[lvl]||[]).forEach(k=>groups[lvl].add(prettyKey(k)));
+  }
+  if(![...groups.prime,...groups.helper,...groups.stab].length){
+    box.innerHTML = '<h4>Active muscles</h4><div class="actline">Move a slider — the working muscles light up on the body.</div>';
+    return;
+  }
+  // a muscle is listed once, at its strongest level
+  const seen = new Set();
+  const list = lvl => [...groups[lvl]].filter(n=>{ if(seen.has(n)) return false; seen.add(n); return true; });
+  const names = {prime:list('prime'), helper:list('helper'), stab:list('stab')};
+  const line=(lvl,label,color)=> names[lvl].length ? `<div class="actline"><b style="color:${color}">${label}:</b> ${names[lvl].join(', ')}</div>` : '';
+  box.innerHTML = '<h4>Active muscles</h4>' + line('prime','Prime movers','#ff7d72') + line('helper','Helpers','#ffbc75') + line('stab','Stabilizers','#8bc2f5');
+}
+const PRETTY = {quads:'quads', abs:'abdominals', obliques:'obliques', hipFlexors:'hip flexors', erector:'lower back (erectors)',
+  glutes:'glutes', hamstrings:'hamstrings', calves:'calves', antDelts:'front deltoids', medDelts:'side deltoids',
+  postDelts:'rear deltoids', rotator:'rotator cuff', neck:'neck', traps:'traps', lats:'lats', rhomboids:'rhomboids',
+  chest:'chest', triceps:'triceps', biceps:'biceps', forearms:'forearms', deepCore:'deep core / pelvic floor',
+  hipAbductors:'glute med/min', deepHip:'deep hip rotators', adductors:'adductors', shins:'shin (tibialis)',
+  peroneals:'peroneals', deepCalf:'deep calf', quadLumbar:'quadratus lumborum', handMuscles:'hand muscles',
+  footMuscles:'foot muscles', pelvic:'pelvic floor'};
+const prettyKey = k => PRETTY[k] || k;
+
+// ---------- UI ----------
+let currentSide = 'both';
+let currentClip = null;
+
+function buildTabs(){
+  document.getElementById('tabs').addEventListener('click', e=>{
+    const b = e.target.closest('button'); if(!b) return;
+    document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on', x===b));
+    document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on', x.id === 'pane-'+b.dataset.pane));
+  });
+}
+const CATNAME = {lower:'Lower body', push:'Push', pull:'Pull', core:'Core', fullbody:'Full body', mobility:'Mobility'};
+const CLIPFOR = {'Bodyweight Squat':'squat','Push-up':'push_up','Pull-up / Chin-up':'chin_up','Crunch':'crunch',
+  'Jumping Jack':'jumping_jack','Pike Push-up':'pike_push_up','Handstand Push-up':'handstand_push_up','Side Bend':'side_bend'};
+let exFilter='all', exCurrent=-1;
+
+function buildExercises(){
+  const cats = ['all', ...new Set(EX.map(e=>e.cat))];
+  const f = document.getElementById('filters');
+  f.innerHTML='';
+  cats.forEach(c=>{
+    const b=document.createElement('button');
+    b.textContent = c==='all' ? 'All 30' : (CATNAME[c]||c);
+    b.className = c===exFilter?'on':'';
+    b.onclick = ()=>{ exFilter=c; buildExercises(); };
+    f.appendChild(b);
+  });
+  const list = document.getElementById('exlist');
+  list.innerHTML='';
+  EX.forEach((e,i)=>{
+    if(exFilter!=='all' && e.cat!==exFilter) return;
+    const b=document.createElement('button');
+    b.className='ex'+(i===exCurrent?' on':'');
+    b.innerHTML = `<span>${e.name}</span><span class="ct">${CATNAME[e.cat]||e.cat}</span>`;
+    b.onclick = ()=> selectExercise(i);
+    list.appendChild(b);
+  });
+}
+function selectExercise(i){
+  exCurrent = i;
+  const e = EX[i];
+  stopClip(); stopProcedural();
+  highlightKeys(e.primary, e.synergist, e.stabilizer);
+  buildExercises();
+  const clip = CLIPFOR[e.name];
+  const chip=(k,cls)=>`<span class="mchip ${cls}">${prettyKey(k)}</span>`;
+  const seenC = new Set();
+  const uniq = arr => (arr||[]).filter(k=>{ const n=prettyKey(k); if(seenC.has(n)) return false; seenC.add(n); return true; });
+  document.getElementById('detail').innerHTML = `
+    <h3>${e.name}</h3><div class="cat">${CATNAME[e.cat]||e.cat} · ${e.primary.length+e.synergist.length+e.stabilizer.length} muscle groups</div>
+    <div class="mchips">${uniq(e.primary).map(k=>chip(k,'p')).join('')}${uniq(e.synergist).map(k=>chip(k,'h')).join('')}${uniq(e.stabilizer).map(k=>chip(k,'s')).join('')}</div>
+    <ol>${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+    <div class="note tip"><b>Tip:</b> ${e.tip}</div>
+    ${e.caution?`<div class="note cau"><b>Careful:</b> ${e.caution}</div>`:''}
+    <div class="rowbtns"><button class="play" data-clip="${clip||''}" data-name="${e.name.replace(/"/g,'&quot;')}">${clip?'Play the 3D motion':'Animate this movement'}</button><button class="play ghost" data-focus="1">Frame this on the body</button></div>`;
+  document.getElementById('detail').querySelectorAll('[data-clip]').forEach(b=> b.onclick = ()=>{
+    if(b.dataset.clip) playClip(b.dataset.clip); else startProcedural(b.dataset.name);
+  });
+  const fb = document.getElementById('detail').querySelector('[data-focus]');
+  if(fb) fb.onclick = ()=> viewZone(e.cat, e.primary);
+}
+function viewZone(cat, prime){
+  const presets = {lower:{y:0.75,d:3.10}, push:{y:1.08,d:3.00}, pull:{y:1.08,d:3.00}, core:{y:0.98,d:3.05},
+    fullbody:{y:0.92,d:3.30}, mobility:{y:0.92,d:3.15}};
+  const p = presets[cat] || {y:0.92,d:2.2};
+  const BACK = ['glutes','hamstrings','lats','traps','erector','rhomboids','postDelts','triceps','calves'];
+  const FRONT = ['chest','quads','abs','antDelts','biceps','obliques','hipFlexors'];
+  const back = (prime||[]).some(k=>BACK.includes(k)), front = (prime||[]).some(k=>FRONT.includes(k));
+  const z = back && !front ? -1 : 1;
+  const look = new THREE.Vector3(0, p.y, 0);
+  controls.target.copy(look);
+  camera.position.set(look.x + p.d*0.34, look.y + 0.05, look.z + p.d*0.94*z);
+  controls.update();
+}
+
+function buildPose(){
+  const wrap = document.getElementById('sliders');
+  wrap.innerHTML='';
+  let lastGroup='';
+  for(const p of POSE){
+    if(p.group!==lastGroup){
+      const h=document.createElement('h4'); h.textContent=p.group; wrap.appendChild(h); lastGroup=p.group;
+    }
+    const d=document.createElement('div'); d.className='slider';
+    d.innerHTML = `<label><span>${p.label}</span><b data-v="${p.id}">0°</b></label>
+      <input type="range" min="${p.min}" max="${p.max}" value="0" step="1" data-id="${p.id}">`;
+    wrap.appendChild(d);
+    const inp = d.querySelector('input');
+    inp.addEventListener('input', ()=>{
+      p.value = +inp.value;
+      d.querySelector('b').textContent = (p.value>0?'+':'') + p.value + '°';
+      stopClip(); stopProcedural();
+      applyPose();
+      poseHighlight();
+      activeList();
+    });
+  }
+  document.getElementById('resetPose').onclick = ()=>{
+    POSE.forEach(p=>{p.value=0;});
+    wrap.querySelectorAll('input').forEach(i=>{i.value=0;});
+    wrap.querySelectorAll('b[data-v]').forEach(b=>{b.textContent='0°';});
+    stopClip(); stopProcedural(); applyPose(); clearHighlight(); activeList();
+  };
+  document.getElementById('standPose').onclick = ()=>{
+    POSE.forEach(p=>{p.value=0;});
+    wrap.querySelectorAll('input').forEach(i=>{i.value=0;});
+    wrap.querySelectorAll('b[data-v]').forEach(b=>{b.textContent='0°';});
+    stopClip(); stopProcedural(); applyPose(); clearHighlight(); activeList();
+    viewFront();
+  };
+  document.getElementById('sideSel').addEventListener('click', e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    currentSide = b.dataset.side;
+    document.querySelectorAll('#sideSel button').forEach(x=>x.classList.toggle('on', x===b));
+    applyPose(); poseHighlight();
+  });
+  activeList();
+}
+
+function buildMuscles(){
+  const el = document.getElementById('groupchips');
+  el.innerHTML='';
+  const bonesG = GROUPS.filter(g=>g.id==='spine'||g.id==='skull'||g.id==='ribcage'||g.id==='shoulder_girdle'||g.id==='arm'||g.id==='hand'||g.id==='pelvis'||g.id==='leg'||g.id==='foot');
+  const mus = GROUPS.filter(g=>!bonesG.includes(g));
+  const add=(g,isBone)=>{
+    const b=document.createElement('button');
+    b.textContent=g.n; if(isBone) b.classList.add('bone');
+    b.onclick = ()=>{
+      const on = b.classList.toggle('on');
+      const next = new Map(highlight);
+      g.ss.forEach(id=>{ on ? next.set(id, isBone?'bone':'prime') : next.delete(id); });
+      setHighlightMap(next);
+    };
+    el.appendChild(b);
+  };
+  mus.forEach(g=>add(g,false));
+  const h=document.createElement('div'); h.style.cssText='width:100%;font-size:11px;color:#8fa0b8;margin:10px 0 2px'; h.textContent='Bones & joints'; el.appendChild(h);
+  bonesG.forEach(g=>add(g,true));
+  document.getElementById('clearHL').onclick = ()=>{
+    clearHighlight();
+    document.querySelectorAll('#groupchips button.on').forEach(b=>b.classList.remove('on'));
+  };
+  document.getElementById('isolateBtn').onclick = ()=>{
+    // toggles a strong dim: hide non-highlighted muscles by painting them dark
+    isolating = !isolating;
+    if(isolating){
+      paintDefaults();
+      for(const l of LAYERS) if(l.id==='muscles') for(let c=l.cells[0]; c<=l.cells[1]; c++) paintCell(c, [44,50,62]);
+      for(const [id,lvl] of highlight){ const c=cellOf.get(id); if(c!==undefined) paintCell(c, COL[lvl]||COL.prime); }
+      if(paletteTex) paletteTex.needsUpdate = true;
+    } else applyHighlight();
+  };
+}
+let isolating = false;
+
+const CARDM = {
+  'Low back':{p:['erector'],h:['glutes'],s:['abs','deepCore']},
+  'Knee':{p:['quads','glutes'],h:['hamstrings'],s:['calves']},
+  'Shoulder':{p:['rotator'],h:['postDelts','traps'],s:['rhomboids']},
+  'Neck':{p:['neck'],h:['traps'],s:['deepCore']},
+  'Ankle (sprain)':{p:['calves','peroneals'],h:['shins'],s:['footMuscles']},
+  'Safe, generally':{p:['deepCore'],h:['glutes','erector'],s:['abs']},
+  'Muscles worth training':{p:['pelvic','deepCore'],h:['glutes','hamstrings','traps'],s:[]},
+  'Modify or avoid':{p:['abs'],h:['obliques'],s:['deepCore']},
+  'Signs to stop':{},
+  'Muscle soreness (DOMS)':{p:['quads','hamstrings'],h:['calves'],s:[]},
+  'Tight muscles':{p:['hamstrings','calves','chest'],h:['glutes'],s:[]},
+  'Low back tension':{p:['erector'],h:['glutes'],s:['deepCore']},
+  'Muscle cramps':{p:['calves'],h:['hamstrings'],s:[]},
+  'Stiff neck / shoulders (desk)':{p:['neck'],h:['traps','postDelts'],s:['rhomboids']}
+};
+function cardHTML(c){
+  return `<div class="card" data-title="${c.t.replace(/"/g,'&quot;')}">
+    <h4>${c.t}<span class="pick">tap for muscles</span></h4>
+    <ul>${(c.do||[]).map(x=>`<li class="do">${x}</li>`).join('')}${(c.dont||[]).map(x=>`<li class="dont">${x}</li>`).join('')}</ul>
+    ${c.muscles?`<div class="note">${c.muscles}</div>`:''}${c.note?`<div class="note">${c.note}</div>`:''}</div>`;
+}
+function buildCards(){
+  document.getElementById('hurtcards').innerHTML = INJURY.map(cardHTML).join('');
+  document.getElementById('pregcards').innerHTML = PREGNANCY.map(cardHTML).join('');
+  document.getElementById('remedycards').innerHTML = REMEDIES.map(cardHTML).join('');
+  document.querySelectorAll('.card').forEach(card=>{
+    card.onclick = ()=>{
+      const m = CARDM[card.dataset.title];
+      if(!m) { clearHighlight(); return; }
+      highlightKeys(m.p, m.h, m.s);
+    };
+  });
+}
+
+// ---------- picking ----------
+const ray = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+const tip = document.getElementById('tip');
+let lastHover = 0, downAt = null;
+
+function pickAt(clientX, clientY){
+  if(!skinned) return null;
+  const r = stage.getBoundingClientRect();
+  ndc.x = ((clientX - r.left)/r.width)*2 - 1;
+  ndc.y = -((clientY - r.top)/r.height)*2 + 1;
+  ray.setFromCamera(ndc, camera);
+  const targets = meshes.filter(m => m.visible !== false);
+  const hits = ray.intersectObjects(targets.length ? targets : [skinned], false);
+  if(!hits.length) return null;
+  const uv = hits[0].uv;
+  if(!uv) return null;
+  const cell = Math.min(PAL.cells-1, Math.max(0, Math.floor(uv.x * PAL.cells)));
+  const s = cellToStruct.get(cell);
+  return s ? {struct:s, point:hits[0].point} : null;
+}
+stage.addEventListener('pointermove', e=>{
+  if(e.buttons) { tip.style.display='none'; return; }
+  const now = performance.now();
+  if(now - lastHover < 90) return;
+  lastHover = now;
+  const hit = pickAt(e.clientX, e.clientY);
+  if(hit){
+    tip.textContent = hit.struct.en;
+    const r = stage.getBoundingClientRect();
+    tip.style.left = (e.clientX - r.left) + 'px';
+    tip.style.top = (e.clientY - r.top) + 'px';
+    tip.style.display = 'block';
+  } else tip.style.display='none';
+});
+stage.addEventListener('pointerleave', ()=>{ tip.style.display='none'; });
+renderer.domElement.addEventListener('pointerdown', e=>{ downAt = {x:e.clientX, y:e.clientY}; });
+renderer.domElement.addEventListener('pointerup', e=>{
+  if(!downAt) return;
+  const moved = Math.hypot(e.clientX-downAt.x, e.clientY-downAt.y);
+  downAt = null;
+  if(moved > 6) return;
+  const hit = pickAt(e.clientX, e.clientY);
+  if(hit){
+    const next = new Map(highlight);
+    if(next.has(hit.struct.id)) next.delete(hit.struct.id); else next.set(hit.struct.id, 'prime');
+    setHighlightMap(next);
+  }
+});
+
+// ---------- camera views ----------
+function viewFront(){ setView(0,0,1, 2.35, 0.92); }
+function setView(dx,dy,dz, dist, ty){
+  controls.target.set(0, ty===undefined?position0.y:ty, 0);
+  const d = camera.position.clone().sub(controls.target).length() || 2.4;
+  camera.position.set(dx, dy, dz).normalize().multiplyScalar(dist || d).add(controls.target);
+  controls.update();
+}
+const position0 = {y:0.92};
+document.getElementById('viewbar').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const t = b.dataset.view;
+  const ty = 0.92, dist = home.dist;
+  if(t==='front') setView(0,0,1,dist,ty);
+  else if(t==='back') setView(0,0,-1,dist,ty);
+  else if(t==='left') setView(-1,0,0,dist,ty);
+  else if(t==='right') setView(1,0,0,dist,ty);
+  else if(t==='skin'){
+    if(shellMesh){ shellMesh.visible = !shellMesh.visible; b.classList.toggle('on', shellMesh.visible); }
+  }
+  else setView(0,0.18,1,home.dist*1.05,ty);
+});
+
+// ---------- load ----------
+function b64ToBuffer(b64){
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
+  return out.buffer;
+}
+function playClipByName(name){
+  stopProcedural();
+  if(!mixer || !clips.has(name)) return false;
+  if(currentClip){ currentClip.stop(); }
+  const a = mixer.clipAction(clips.get(name));
+  a.reset(); a.setLoop(THREE.LoopRepeat, Infinity); a.play();
+  currentClip = a;
+  return true;
+}
+function playClip(name){
+  POSE.forEach(p=>p.value=0);
+  document.querySelectorAll('#sliders input').forEach(i=>{i.value=0;});
+  document.querySelectorAll('#sliders b[data-v]').forEach(b=>{b.textContent='0°';});
+  activeList();
+  playClipByName(name);
+}
+function stopClip(){ if(currentClip){ currentClip.stop(); currentClip=null; } }
+
+function setup(gltf){
+  model = gltf.scene;
+  const pmrem = null;
+  model.traverse(o=>{
+    if(o.isSkinnedMesh){
+      meshes.push(o); skinned = o;
+      if(o.material && o.material.name === 'shell'){ shellMesh = o; o.visible = false; }
+      o.frustumCulled = false;
+      const mat = o.material;
+      mat.map = paletteTex;
+      mat.color = new THREE.Color(1,1,1);
+      mat.roughness = 0.62;
+      mat.metalness = 0.02;
+      mat.needsUpdate = true;
+    }
+    if(o.isBone){
+      bones.set(o.name, o);
+      rest.set(o.name, o.quaternion.clone());
+    }
+  });
+  scene.add(model);
+  const box = new THREE.Box3().setFromObject(model);
+  const size = box.getSize(new THREE.Vector3());
+  const c = box.getCenter(new THREE.Vector3());
+  const maxDim = Math.max(size.x,size.y,size.z);
+  const dist = maxDim / (2*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)) * 1.12;
+  home = {target:c.clone(), dist};
+  controls.target.set(c.x, c.y*0.92, c.z);
+  camera.position.set(c.x + dist*0.34, c.y*1.04, c.z + dist*0.94);
+  camera.near = Math.max(0.01, dist/80); camera.far = dist*24; camera.updateProjectionMatrix();
+  controls.minDistance = dist*0.28; controls.maxDistance = dist*1.9;
+  position0.y = controls.target.y;
+  controls.update();
+  mixer = new THREE.AnimationMixer(model);
+  gltf.animations.forEach(a=> clips.set(a.name, a));
+  document.getElementById('loading').style.display='none';
+}
+
+
+// ---------- procedural motion for exercises without a rig clip ----------
+const EXMOVE = {
+  'Bodyweight Squat':{dur:2.8,keys:[[0,{}],[0.5,{hipFlex:95,knee:110,spineBend:14,armForward:75,ankleUp:15}],[1,{}]]},
+  'Lunge':{dur:3.0,keys:[[0,{}],[0.5,{hipFlex:55,knee:65,spineBend:6,armForward:20}],[1,{}]]},
+  'Deadlift (hip hinge)':{dur:3.0,keys:[[0,{}],[0.5,{spineBend:58,hipFlex:45,knee:30,armForward:15}],[1,{}]]},
+  'Glute Bridge':{dur:2.6,keys:[[0,{hipFlex:60,knee:85}],[0.5,{hipFlex:60,knee:85,spineBend:-12}],[1,{hipFlex:60,knee:85}]]},
+  'Hip Thrust':{dur:2.6,keys:[[0,{hipFlex:60,knee:80}],[0.5,{hipFlex:25,knee:80,spineBend:-8}],[1,{hipFlex:60,knee:80}]]},
+  'Calf Raise':{dur:2.2,keys:[[0,{}],[0.45,{ankleDown:32}],[1,{}]]},
+  'Wall Sit':{dur:2.4,keys:[[0,{}],[0.5,{hipFlex:85,knee:95,armForward:10}],[1,{}]]},
+  'Push-up':{dur:2.6,keys:[[0,{elbow:8,armForward:55}],[0.5,{elbow:95,armForward:35}],[1,{elbow:8,armForward:55}]]},
+  'Overhead Press':{dur:2.6,keys:[[0,{armForward:20,elbow:80}],[0.5,{armForward:150,elbow:8}],[1,{armForward:20,elbow:80}]]},
+  'Bench Press':{dur:2.6,keys:[[0,{armForward:70,elbow:12}],[0.5,{armForward:55,elbow:95}],[1,{armForward:70,elbow:12}]]},
+  'Lateral Raise':{dur:2.6,keys:[[0,{}],[0.5,{armOut:88}],[1,{}]]},
+  'Dip':{dur:2.4,keys:[[0,{armForward:40,elbow:15}],[0.5,{armForward:35,elbow:85}],[1,{armForward:40,elbow:15}]]},
+  'Bent-over Row':{dur:2.6,keys:[[0,{spineBend:52,armForward:15,elbow:10}],[0.5,{spineBend:52,armForward:10,elbow:95}],[1,{spineBend:52,armForward:15,elbow:10}]]},
+  'Face Pull':{dur:2.4,keys:[[0,{armForward:45,elbow:15}],[0.5,{armForward:45,elbow:95,armOut:35}],[1,{armForward:45,elbow:15}]]},
+  'Biceps Curl':{dur:2.4,keys:[[0,{elbow:5}],[0.5,{elbow:130}],[1,{elbow:5}]]},
+  'Plank':{dur:3.0,keys:[[0,{elbow:0,armForward:45,spineBend:2}],[0.5,{armForward:45,spineBend:2}],[1,{elbow:0,armForward:45,spineBend:2}]]},
+  'Dead Bug':{dur:3.0,keys:[[0,{hipFlex:85,armForward:90,knee:85}],[0.5,{hipFlex:35,armForward:150,knee:30}],[1,{hipFlex:85,armForward:90,knee:85}]]},
+  'Bird Dog':{dur:3.0,keys:[[0,{hipFlex:60,knee:80}],[0.5,{hipFlex:-25,armForward:120,spineBend:5}],[1,{hipFlex:60,knee:80}]]},
+  'Russian Twist':{dur:2.8,keys:[[0,{spineTwist:-28,hipFlex:70,knee:80}],[0.5,{spineTwist:28,hipFlex:70,knee:80}],[1,{spineTwist:-28,hipFlex:70,knee:80}]]},
+  'Hollow Hold':{dur:3.0,keys:[[0,{hipFlex:60,spineBend:12,armForward:120}],[0.5,{hipFlex:75,spineBend:16,armForward:130}],[1,{hipFlex:60,spineBend:12,armForward:120}]]},
+  'Burpee':{dur:3.6,keys:[[0,{}],[0.35,{hipFlex:95,knee:105,spineBend:35,armForward:30}],[0.6,{hipFlex:20,knee:10,spineBend:5,armForward:60}],[0.85,{armForward:160}],[1,{}]]},
+  'Mountain Climber':{dur:1.6,keys:[[0,{hipFlex:20,knee:15,spineBend:25}],[0.5,{hipFlex:85,knee:80,spineBend:25}],[1,{hipFlex:20,knee:15,spineBend:25}]]},
+  'Kettlebell Swing':{dur:2.4,keys:[[0,{spineBend:55,hipFlex:40,knee:30,armForward:-10}],[0.5,{spineBend:5,hipFlex:0,knee:5,armForward:85}],[1,{spineBend:55,hipFlex:40,knee:30,armForward:-10}]]},
+  'Cat–Cow':{dur:4.0,keys:[[0,{spineBend:-14,armForward:60,knee:45}],[0.5,{spineBend:30,armForward:60,knee:45}],[1,{spineBend:-14,armForward:60,knee:45}]]},
+  "Child's Pose":{dur:3.4,keys:[[0,{}],[0.5,{spineBend:45,hipFlex:95,knee:105,armForward:120}],[1,{}]]},
+  'Hip Flexor Stretch':{dur:3.4,keys:[[0,{}],[0.5,{hipFlex:25,knee:55,spineBend:-8}],[1,{}]]},
+  'Hamstring Stretch':{dur:3.4,keys:[[0,{}],[0.5,{spineBend:55,hipFlex:20,knee:8,ankleUp:15}],[1,{}]]}
+};
+let proc = null;
+const smooth = u => u*u*(3-2*u);
+function startProcedural(name){
+  const m = EXMOVE[name];
+  if(!m) return false;
+  POSE.forEach(p=>p.value=0);
+  proc = {m, t0: performance.now()};
+  document.querySelectorAll('#sliders input').forEach(i=>{i.value=0;});
+  document.querySelectorAll('#sliders b[data-v]').forEach(b=>{b.textContent='0°';});
+  return true;
+}
+function stopProcedural(){ proc = null; }
+function tickProcedural(){
+  if(!proc) return;
+  const {m,t0} = proc;
+  const u = (((performance.now()-t0)/1000) % m.dur) / m.dur;
+  const keys = m.keys;
+  let i = 0;
+  while(i < keys.length-2 && u > keys[i+1][0]) i++;
+  const [t1,v1] = keys[i], [t2,v2] = keys[i+1];
+  const f = smooth(Math.min(1, Math.max(0, (u-t1)/((t2-t1)||1))));
+  const ids = new Set([...Object.keys(v1), ...Object.keys(v2)]);
+  for(const p of POSE){
+    p.value = ids.has(p.id) ? ((v1[p.id]||0) + ((v2[p.id]||0)-(v1[p.id]||0))*f) : 0;
+  }
+  applyPose();
+}
+
+const clock = new THREE.Clock();
+function loop(){
+  requestAnimationFrame(loop);
+  const dt = clock.getDelta();
+  tickProcedural();
+  if(mixer) mixer.update(dt);
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+// init
+resize();
+{
+  const {width, height} = PAL;
+  pixels = new Uint8Array(width*height*4);
+  const tex = new THREE.DataTexture(pixels, width, height, THREE.RGBAFormat);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.flipY = false;
+  tex.minFilter = tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  paletteTex = tex;
+  const lay = LAYERS;
+  for(const l of lay) for(let c=l.cells[0]; c<=l.cells[1]; c++) paintCell(c, l.defaultColor);
+  tex.needsUpdate = true;
+}
+loop();
+buildTabs(); buildExercises(); buildPose(); buildMuscles(); buildCards();
+
+window.__studio = {scene, camera, controls, bones, POSE, applyPose, startProcedural, stopProcedural, tickProcedural, get proc(){return proc}, poseHighlight, selectExercise, playClipByName,
+  get skinned(){return skinned}, get root(){return model}, get hl(){return highlight}, get px(){return pixels},
+  get mixer(){return mixer}, get clips(){return clips}, get currentClip(){return currentClip}};
+
+const loader = new GLTFLoader();
+try{
+  const buf = b64ToBuffer(document.getElementById('modelData').textContent.trim());
+  loader.parse(buf, '', setup, err=>{
+    document.getElementById('loading').innerHTML = '<div><b>Could not load the 3D model</b>' + (err && err.message ? err.message : '') + '</div>';
+  });
+}catch(err){
+  document.getElementById('loading').innerHTML = '<div><b>Could not load the 3D model</b>' + err.message + '</div>';
+}
+</script>
+</body>
+</html>
