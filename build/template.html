@@ -2,8 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
-<title>Muscle &amp; Movement — 3D Anatomy Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+<title>Y2612 Health Exercises — 3D Anatomy Studio v2.0</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111a28">
+<meta name="description" content="Interactive 3D muscle and movement guide v2.0: 30 exercises with muscle highlighting, a peelable 3D muscle model, pose playground, injury, pregnancy and remedy guidance.">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Y2612 Health">
 <style>
   :root{
     --bg:#0a1019; --panel:#111a28; --panel2:#16202f; --line:#243146; --ink:#e8eef8;
@@ -13,7 +20,8 @@
   html,body{height:100%}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
   header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
-  header h1{font-size:15px;margin:0;font-weight:650;letter-spacing:.2px}
+  header h1{font-size:15px;margin:0;font-weight:650;letter-spacing:.2px;display:flex;align-items:center;gap:7px}
+  header .ver{font-size:10px;font-weight:700;letter-spacing:.6px;color:#0a1019;background:linear-gradient(180deg,#f3c96b,#d9a52f);padding:2px 6px;border-radius:5px;line-height:1.35}
   header .sub{font-size:11.5px;color:var(--muted)}
   .warn{margin-left:auto;font-size:11px;color:#f0c46a;background:rgba(240,196,106,.1);border:1px solid rgba(240,196,106,.25);padding:4px 9px;border-radius:999px}
   main{flex:1;display:flex;min-height:0}
@@ -24,9 +32,33 @@
   #legend{left:12px;top:12px;font-size:11.5px;color:var(--muted);background:rgba(10,16,25,.72);padding:7px 11px;border-radius:8px;border:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap}
   #legend span{display:flex;align-items:center;gap:5px}
   #legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
-  #viewbar{right:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-  #viewbar button{pointer-events:auto;background:rgba(17,26,40,.85);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:11.5px;cursor:pointer}
+  #viewbar{right:12px;top:12px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  #viewbar .vg{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+  #viewbar button{pointer-events:auto;background:rgba(17,26,40,.85);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:11.5px;cursor:pointer;min-width:30px}
   #viewbar button:hover{border-color:var(--stab)}
+  #viewbar button.on{border-color:var(--helper);color:#ffc98b;background:rgba(232,137,43,.12)}
+  #roles{left:12px;top:44px;max-width:250px;font-size:11px;line-height:1.42;background:rgba(10,16,25,.82);padding:8px 10px;border-radius:9px;border:1px solid var(--line);backdrop-filter:blur(3px)}
+  #roles .rh{font-size:9.5px;letter-spacing:.9px;text-transform:uppercase;color:#7f92ab;margin-bottom:5px}
+  #roles .rl{display:flex;gap:6px;margin-bottom:2px}
+  #roles .rl i{width:6px;height:6px;border-radius:50%;flex:none;margin-top:4px}
+  #roles .rl b{font-weight:600;flex:none}
+  #roles .rl span{color:#cfdaea}
+  #roles .rmut{color:#7f92ab}
+  #labels{inset:0;overflow:hidden}
+  .lab{position:absolute;transform:translate(-50%,-50%);font-size:10.5px;line-height:1.2;padding:2px 6px;border-radius:5px;background:rgba(8,13,20,.86);border:1px solid var(--line);border-left-width:3px;color:#eaf1fb;white-space:nowrap;will-change:transform}
+  .lab::after{content:"";position:absolute;left:50%;bottom:-4px;width:1px;height:4px;background:currentColor;opacity:.5}
+  #peelSearch{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--ink);font-family:inherit;font-size:12px;padding:7px 9px;margin:2px 0 8px;outline:none}
+  #peelSearch:focus{border-color:var(--stab)}
+  .plist{display:flex;flex-direction:column;gap:2px;max-height:36vh;overflow-y:auto}
+  .prow{display:flex;align-items:center;gap:7px;background:none;border:1px solid transparent;border-radius:7px;padding:5px 8px;color:var(--ink);font-size:11.8px;text-align:left;cursor:pointer;font-family:inherit}
+  .prow:hover{background:var(--panel2)}
+  .prow .dot{width:6px;height:6px;border-radius:50%;flex:none;background:#3a4c68}
+  .prow .dot.d1{background:#7fc4a0}.prow .dot.d2{background:#e8c45a}.prow .dot.d3{background:#d97b6c}
+  .prow .sd{margin-left:auto;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .prow.gone{opacity:.45;text-decoration:line-through}
+  #peelCount{font-size:11px;color:var(--muted);align-self:center}
+  .toast{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);background:rgba(8,13,20,.94);border:1px solid var(--line);border-left:3px solid var(--prime);border-radius:8px;padding:7px 13px;font-size:12px;color:var(--ink);opacity:0;transition:opacity .2s;pointer-events:none;z-index:7;white-space:nowrap}
+  .toast.on{opacity:1}
   #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted);background:var(--bg);z-index:5}
   #loading b{display:block;font-weight:600;color:var(--ink);margin-bottom:6px;text-align:center}
   #loading .bar{width:210px;height:4px;background:var(--line);border-radius:2px;margin:10px auto 0;overflow:hidden}
@@ -34,9 +66,9 @@
   @keyframes sl{0%{margin-left:-35%}100%{margin-left:100%}}
   #tip{position:absolute;pointer-events:none;background:rgba(8,13,20,.92);border:1px solid var(--line);color:var(--ink);font-size:11.5px;padding:4px 8px;border-radius:6px;transform:translate(10px,10px);display:none;z-index:6;white-space:nowrap}
   aside{width:390px;flex:none;display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--panel);min-height:0}
-  .tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--panel);scrollbar-width:none}
+  .tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);background:var(--panel);scrollbar-width:none}
   .tabs::-webkit-scrollbar{display:none}
-  .tabs button{flex:none;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font-size:12.5px;padding:10px 13px;cursor:pointer;font-family:inherit}
+  .tabs button{flex:none;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font-size:12px;padding:9px 10px;cursor:pointer;font-family:inherit}
   .tabs button.on{color:var(--ink);border-bottom-color:var(--prime)}
   #panes{flex:1;overflow-y:auto;min-height:0;padding:12px}
   .pane{display:none} .pane.on{display:block}
@@ -56,6 +88,8 @@
   .mchip.p{color:#ffb3ac;border-color:rgba(217,59,47,.6);background:rgba(217,59,47,.12)}
   .mchip.h{color:#ffd0a0;border-color:rgba(232,137,43,.6);background:rgba(232,137,43,.12)}
   .mchip.s{color:#a8d1f8;border-color:rgba(47,134,216,.6);background:rgba(47,134,216,.12)}
+  .mchip.a{color:#d5c6fa;border-color:rgba(143,111,216,.65);background:rgba(143,111,216,.14)}
+  .rowbtns button.on{border-color:var(--helper);color:#ffc98b}
   .detail ol{margin:8px 0;padding-left:18px;font-size:12.5px;line-height:1.55;color:#cfdaea}
   .detail .note{font-size:12px;line-height:1.5;margin-top:7px;padding:7px 9px;border-radius:8px}
   .note.tip{background:rgba(58,167,109,.1);border-left:2px solid var(--ok);color:#c8e8d6}
@@ -97,10 +131,18 @@
   .chips button.bone.on{background:#8c8467;border-color:#8c8467;color:#111}
   .hintline{font-size:11.5px;color:var(--muted);line-height:1.5;margin:0 0 9px}
   footer{padding:6px 16px;border-top:1px solid var(--line);font-size:10.5px;color:#63768f;background:var(--panel)}
+  footer b{color:#8fa0b8;font-weight:600}
+  body.full aside{display:none}
+  body.full #stage{height:auto}
+  #stage canvas{touch-action:none}
   @media (max-width:860px){
     main{flex-direction:column}
-    #stage{flex:none;height:46vh}
+    #stage{flex:none;height:48vh}
     aside{width:100%;flex:1;border-left:0;border-top:1px solid var(--line)}
+    #roles{max-width:190px;font-size:10.3px;padding:6px 8px}
+    #legend{font-size:10.5px;gap:8px;padding:5px 8px}
+    #viewbar button{padding:4px 7px;font-size:10.5px}
+    body.full aside{display:none}
     header .sub{display:none}
     .exlist{max-height:none}
   }
@@ -111,28 +153,40 @@
 </head>
 <body>
 <header>
-  <h1>Muscle &amp; Movement — 3D Anatomy Studio</h1>
-  <span class="sub">realistic human rig · 261 muscles, bones &amp; tendons · rotate, zoom, pose</span>
+  <h1>Y2612 Health Exercises — 3D Anatomy Studio <span class="ver">v2.0</span></h1>
+  <span class="sub">realistic human rig · 206 peelable muscles · rotate, zoom, pose</span>
   <span class="warn">Educational only — not medical advice</span>
 </header>
 
 <main>
   <div id="stage">
-    <div id="loading"><div><b>Loading 3D anatomy…</b>261 muscles &amp; bones<span class="bar"><i></i></span></div></div>
+    <div id="loading"><div><b>Loading 3D anatomy…</b>206 muscles &amp; bones · v2.0<span class="bar"><i></i></span></div></div>
+    <div id="labels" class="overlay"></div>
     <div id="legend" class="overlay">
       <span><i style="background:#d93b2f"></i>Prime mover</span>
       <span><i style="background:#e8892b"></i>Helper</span>
       <span><i style="background:#2f86d8"></i>Stabilizer</span>
+      <span><i style="background:#8f6fd8"></i>Antagonist</span>
     </div>
+    <div id="roles" class="overlay"><div class="rh">Muscle roles</div><div id="rolelist"><span class="rmut">Pick a movement, a pose slider or a muscle.</span></div></div>
     <div id="viewbar" class="overlay">
-      <button data-view="front">Front</button>
-      <button data-view="back">Back</button>
-      <button data-view="left">Left</button>
-      <button data-view="right">Right</button>
-      <button data-view="skin" id="skinBtn">Skin</button>
-      <button data-view="reset">Reset</button>
+      <div class="vg">
+        <button data-view="front">Front</button>
+        <button data-view="back">Back</button>
+        <button data-view="left">Left</button>
+        <button data-view="right">Right</button>
+      </div>
+      <div class="vg">
+        <button data-view="zoomout" title="Zoom out">−</button>
+        <button data-view="zoomin" title="Zoom in">+</button>
+        <button data-view="fit" title="Fit the whole body">Fit</button>
+        <button data-view="skin" id="skinBtn">Skin</button>
+        <button data-view="labels" id="labelsBtn" class="on">Labels</button>
+        <button data-view="full" id="fullBtn">Big</button>
+      </div>
     </div>
-    <div id="hint" class="overlay">drag = rotate · scroll / pinch = zoom · right-drag = pan · click a muscle for its name</div>
+    <div id="hint" class="overlay">drag = rotate · scroll / pinch = zoom · right-drag = pan · click a muscle for its name · Peel tab: tap to peel</div>
+    <div id="toast" class="toast"></div>
     <div id="tip"></div>
   </div>
 
@@ -140,6 +194,7 @@
     <nav class="tabs" id="tabs">
       <button data-pane="moves" class="on">Movements</button>
       <button data-pane="pose">Pose</button>
+      <button data-pane="peel">Peel</button>
       <button data-pane="muscles">Muscles</button>
       <button data-pane="hurt">If hurt</button>
       <button data-pane="preg">Pregnancy</button>
@@ -147,14 +202,14 @@
     </nav>
     <div id="panes">
       <section class="pane on" id="pane-moves">
-        <p class="hintline">Pick a movement — the muscles it works light up on the 3D body.</p>
+        <p class="hintline">Pick a movement — the muscles it works light up on the 3D body, with names on the body and the full role list beside it.</p>
         <div class="filters" id="filters"></div>
         <div class="exlist" id="exlist"></div>
-        <div class="detail" id="detail"><div class="cat">Select a movement</div><h3>Choose an exercise above</h3><p class="hintline">Red = prime mover, orange = helper, blue = stabilizer.</p></div>
+        <div class="detail" id="detail"><div class="cat">Select a movement</div><h3>Choose an exercise above</h3><p class="hintline">Red = prime mover, orange = helper, blue = stabilizer, violet = antagonist (lengthens under control).</p></div>
       </section>
 
       <section class="pane" id="pane-pose">
-        <p class="hintline">Move any joint and the muscles doing the work light up as you go.</p>
+        <p class="hintline">Move any joint and the muscles doing the work light up as you go, with the role of each muscle named on the body.</p>
         <div class="seg" id="sideSel">
           <button data-side="both" class="on">Both sides</button>
           <button data-side="right">Right</button>
@@ -165,8 +220,20 @@
         <div class="active" id="activeBox"></div>
       </section>
 
+      <section class="pane" id="pane-peel">
+        <p class="hintline">Peel the muscles off one at a time, outside in. Tap a muscle on the body (or in this list) and it fades away to show what lies under it — one muscle, one name. Restore it any time.</p>
+        <div class="rowbtns">
+          <button id="peelClickBtn" class="on">Tap body = peel</button>
+          <button id="peelLayer">Peel outer layer</button>
+          <button id="peelBones">Strip to bones</button>
+        </div>
+        <div class="rowbtns"><button id="undoPeel">Restore last</button><button id="restoreAll">Restore all</button><span id="peelCount"></span></div>
+        <input id="peelSearch" type="search" placeholder="Search 206 muscles…" autocomplete="off">
+        <div class="plist" id="peelList"></div>
+      </section>
+
       <section class="pane" id="pane-muscles">
-        <p class="hintline">Tap a muscle group to light it on the body (tap again to clear).</p>
+        <p class="hintline">Tap a muscle group to light it on the body (tap again to clear). Use <b>Isolate</b> to dim everything else.</p>
         <div class="chips" id="groupchips"></div>
         <div class="rowbtns"><button id="clearHL">Clear highlights</button><button id="isolateBtn">Isolate view</button></div>
       </section>
@@ -177,7 +244,7 @@
     </div>
   </aside>
 </main>
-<footer id="credit">3D model: human-muscle-rig © 2026 Robin Neubauer, CC BY 4.0 · adapted from BodyParts3D © Database Center for Life Science, CC BY 4.0</footer>
+<footer id="credit"><b>Y2612 Health Exercises v2.0</b> · 3D model: human-muscle-rig © 2026 Robin Neubauer, CC BY 4.0 · adapted from BodyParts3D © Database Center for Life Science, CC BY 4.0</footer>
 
 <script id="appData" type="application/json">__APPDATA__</script>
 <script id="modelData" type="text/plain">__MODELB64__</script>
@@ -186,6 +253,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const APP = JSON.parse(document.getElementById('appData').textContent);
 const {STRUCTS, GROUPS, EX, INJURY, PREGNANCY, REMEDIES, PAL, LAYERS, JOINTMETA} = APP;
@@ -200,38 +268,56 @@ for(const s of STRUCTS){
   if(!byBase.has(s.base)) byBase.set(s.base, []);
   byBase.get(s.base).push(s.id);
 }
+const structById = new Map(STRUCTS.map(s=>[s.id, s]));
 
 let paletteTex, pixels, mixer=null, model=null, skinned=null, shellMesh=null;
 const meshes = [];
 const clips = new Map();
-const COL = {prime:[214,52,44], helper:[226,131,40], stab:[44,124,214], bone:[196,190,168]};
+const COL = {prime:[214,52,44], helper:[226,131,40], stab:[44,124,214], ant:[143,111,216], bone:[196,190,168]};
+const MUSCLE_RGB = [176,106,96];
 const DEFAULT_COL = {};
 const LAYER_TINT = {muscles:[176,106,96], bones:[236,229,208], connective:[208,212,222], shell:[214,176,160]};
 for(const l of LAYERS){ if(LAYER_TINT[l.id]) l.defaultColor = LAYER_TINT[l.id]; DEFAULT_COL[l.id] = l.defaultColor; }
 
-function paintCell(cell, rgb){
+// peel order: 1 = superficial (comes off first), 3 = deepest
+const GDEPTH = {neck:1, traps:1, shoulders:1, chest:1, serratus:2, biceps:1, triceps:1, forearm_flexors:1,
+  forearm_extensors:1, abs:1, obliques:1, deep_core:3, lats:1, upper_back:2, lower_back:2, intercostals:3,
+  glutes:1, hip_abductors:1, hip_flexors:2, hip_rotators:3, adductors:1, quads:1, hamstrings:1, calves:1,
+  deep_calf:3, shins:1, peroneals:1, hand_muscles:1, foot_muscles:1, rotator_cuff:2, connective:2};
+const depthOf = new Map();
+for(const s of STRUCTS) if(s.layer==='muscles') depthOf.set(s.id, GDEPTH[s.grp] || 1);
+
+function paintCell(cell, rgb, alpha=255){
   const {cellPixels, rows, width, shadeMin} = PAL;
   for(let row=0; row<rows; row++){
     const f = shadeMin + (1-shadeMin)*(rows===1?1:row/(rows-1));
     for(let p=0; p<cellPixels; p++){
       const i = (row*width + cell*cellPixels + p)*4;
-      pixels[i]=Math.round(rgb[0]*f); pixels[i+1]=Math.round(rgb[1]*f); pixels[i+2]=Math.round(rgb[2]*f); pixels[i+3]=255;
+      pixels[i]=Math.round(rgb[0]*f); pixels[i+1]=Math.round(rgb[1]*f); pixels[i+2]=Math.round(rgb[2]*f); pixels[i+3]=alpha;
     }
   }
 }
 function paintDefaults(){
   for(const l of LAYERS) for(let c=l.cells[0]; c<=l.cells[1]; c++) paintCell(c, l.defaultColor);
+  // peeled muscles are cut out of the palette texture (alpha-tested in the shader)
+  for(const id of peeled){ const c = cellOf.get(id); if(c!==undefined) paintCell(c, [0,0,0], 0); }
 }
-let highlight = new Map();  // structure id -> 'prime' | 'helper' | 'stab'
+const peeled = new Set();
+let highlight = new Map();  // structure id -> 'prime' | 'helper' | 'stab' | 'ant' | 'bone'
+
+// per-structure anchors for the on-body labels (computed once from the geometry)
+const anchorOf = new Map();    // structure id -> {bone, off}
+
 function applyHighlight(){
   paintDefaults();
   for(const [id, level] of highlight){
-    const c = cellOf.get(id);
-    if(c!==undefined) paintCell(c, COL[level] || COL.prime);
+    if(peeled.has(id)) continue;
+    const cell = cellOf.get(id);
+    if(cell!==undefined) paintCell(cell, COL[level] || COL.prime);
   }
   if(paletteTex) paletteTex.needsUpdate = true;
+  if(isolating) applyIsolate();
 }
-
 // muscle key -> structure bases
 const KEY2BASE = {
   neck:['sternocleidomastoid','scalenes','splenius','semispinalis_capitis','levator_scapulae'],
@@ -273,33 +359,44 @@ function idsFor(key, side){
   return out;
 }
 function setHighlightMap(map){ highlight = map; applyHighlight(); }
-function clearHighlight(){ highlight = new Map(); applyHighlight(); }
-function highlightKeys(prime, helper, stab, side){
+function clearHighlight(){ highlight = new Map(); roles = null; paintRoles(); applyHighlight(); }
+function highlightKeys(prime, helper, stab, side, ant){
   const h = new Map();
   const put=(keys,lvl)=>{ (keys||[]).forEach(k=> idsFor(k, side).forEach(id=>{ if(!h.has(id)) h.set(id,lvl); })); };
-  put(stab,'stab'); put(helper,'helper'); put(prime,'prime');
+  put(ant,'ant'); put(stab,'stab'); put(helper,'helper'); put(prime,'prime');
   setHighlightMap(h);
+  roles = {prime:prime||[], helper:helper||[], stab:stab||[], ant:ant||[]};
+  paintRoles();
 }
 
 // ---------- scene ----------
 const stage = document.getElementById('stage');
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(34, 1, 0.01, 40);
+const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 40);
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.9));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.16;
 stage.appendChild(renderer.domElement);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true; controls.dampingFactor = 0.08;
-controls.minDistance = 0.5; controls.maxDistance = 4.2;
-controls.maxPolarAngle = Math.PI*0.98;
+controls.enableDamping = true; controls.dampingFactor = 0.14;
+controls.zoomSpeed = 1.35; controls.rotateSpeed = 0.85; controls.panSpeed = 0.8;
+controls.zoomToCursor = true; controls.screenSpacePanning = true;
+controls.minDistance = 0.12; controls.maxDistance = 6;
+controls.maxPolarAngle = Math.PI*0.985;
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x2a3244, 2.0));
-const key = new THREE.DirectionalLight(0xffffff, 1.7); key.position.set(1.6,2.4,2.2); scene.add(key);
-const fill = new THREE.DirectionalLight(0xbfd4ff, 0.85); fill.position.set(-2,-0.4,-1.6); scene.add(fill);
-const rim = new THREE.DirectionalLight(0xffd7c4, 0.5); rim.position.set(0,1.4,-2.4); scene.add(rim);
+// studio environment + soft contact shadow = the main realism lift
+try{
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.06).texture;
+  pmrem.dispose();
+}catch(e){ console.warn('environment unavailable', e); }
+
+scene.add(new THREE.HemisphereLight(0xfff4ec, 0x2a3244, 1.35));
+const key = new THREE.DirectionalLight(0xffffff, 2.1); key.position.set(1.7,2.6,2.3); scene.add(key);
+const fill = new THREE.DirectionalLight(0xc8dcff, 0.9); fill.position.set(-2.2,-0.3,-1.5); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffd7c4, 0.85); rim.position.set(-0.4,1.5,-2.6); scene.add(rim);
 
 let home = {target:new THREE.Vector3(0,0.92,0), dist:2.4};
 function resize(){
@@ -308,6 +405,7 @@ function resize(){
   renderer.setSize(w, h, false);
 }
 window.addEventListener('resize', resize);
+if(window.ResizeObserver) new ResizeObserver(()=>resize()).observe(stage);
 
 // ---------- pose engine ----------
 const bones = new Map();
@@ -437,16 +535,25 @@ function applyPose(){
 function poseHighlight(){
   const h = new Map();
   const side = currentSide;
+  const roleKeys = {prime:[], helper:[], stab:[], ant:[]};
   let any = false;
   for(const p of POSE){
     if(!p.value) continue;
     any = true;
     const spec = p.value > 0 ? p.pos : p.neg;
-    const mag = Math.min(1, Math.abs(p.value) / Math.max(15, p.max*0.75));
-    const put=(keys,lvl)=>{ (keys||[]).forEach(k=> idsFor(k, side==='both'?undefined:side).forEach(id=>{ if(!h.has(id)) h.set(id,lvl); })); };
+    const opp = p.value > 0 ? p.neg : p.pos;
+    const put=(keys,lvl)=>{ (keys||[]).forEach(k=>{
+      roleKeys[lvl].push(k);
+      idsFor(k, side==='both'?undefined:side).forEach(id=>{ if(!h.has(id)) h.set(id,lvl); });
+    }); };
     put(spec.stab,'stab'); put(spec.helper,'helper'); put(spec.prime,'prime');
+    if(opp && opp.prime) roleKeys.ant.push(...opp.prime);
   }
-  if(any) setHighlightMap(h); else clearHighlight();
+  if(any){
+    const clash = new Set([...roleKeys.prime, ...roleKeys.helper, ...roleKeys.stab]);
+    roleKeys.ant = roleKeys.ant.filter(k=>!clash.has(k));
+    setHighlightMap(h); roles = roleKeys; paintRoles();
+  } else { clearHighlight(); }
 }
 function resetPoseValues(){
   POSE.forEach(p=>{p.value=0;});
@@ -482,6 +589,187 @@ const PRETTY = {quads:'quads', abs:'abdominals', obliques:'obliques', hipFlexors
   footMuscles:'foot muscles', pelvic:'pelvic floor'};
 const prettyKey = k => PRETTY[k] || k;
 
+// ---------- muscle roles (always shown) ----------
+let roles = null;
+const ROLE_UI = [['prime','Prime movers','#ff7d72'],['helper','Helpers','#ffbc75'],['stab','Stabilizers','#8bc2f5'],['ant','Antagonist','#c0aaf0']];
+function paintRoles(){
+  const el = document.getElementById('rolelist');
+  if(!el) return;
+  if(!roles){ el.innerHTML = '<span class="rmut">Pick a movement, a pose slider or a muscle.</span>'; buildLabelNodes(); return; }
+  const seen = new Set();
+  let html = '';
+  for(const [k,label,color] of ROLE_UI){
+    const names = (roles[k]||[]).map(prettyKey).filter(n=>{ if(seen.has(n)) return false; seen.add(n); return true; });
+    if(!names.length) continue;
+    html += `<div class="rl"><i style="background:${color}"></i><b style="color:${color}">${label}</b><span>${names.join(', ')}</span></div>`;
+  }
+  el.innerHTML = html || '<span class="rmut">No muscles mapped for this selection.</span>';
+  buildLabelNodes();
+}
+
+// ---------- on-body name labels ----------
+const labelsEl = document.getElementById('labels');
+let showLabels = true;
+let labelNodes = new Map();
+function buildLabelNodes(){
+  if(!labelsEl) return;
+  labelsEl.innerHTML=''; labelNodes.clear();
+  if(!showLabels || !roles) return;
+  for(const [role] of ROLE_UI){
+    const seen = new Set();
+    for(const key of (roles[role]||[])){
+      if(seen.has(key) || !KEY2BASE[key]) continue;
+      seen.add(key);
+      const c = COL[role] || COL.prime;
+      const el = document.createElement('div');
+      el.className = 'lab';
+      el.textContent = prettyKey(key);
+      el.style.borderLeftColor = `rgb(${c[0]},${c[1]},${c[2]})`;
+      el.style.color = `rgb(${Math.min(255,c[0]+90)},${Math.min(255,c[1]+90)},${Math.min(255,c[2]+90)})`;
+      el.style.display = 'none';
+      labelsEl.appendChild(el);
+      labelNodes.set(key, {el, role});
+    }
+  }
+}
+function updateLabels(){
+  if(!labelNodes.size) return;
+  const r = stage.getBoundingClientRect();
+  const fwd = new THREE.Vector3();
+  camera.getWorldDirection(fwd);
+  const used = [];
+  let shown = 0;
+  for(const [key, node] of labelNodes){
+    if(shown >= 9){ node.el.style.display='none'; continue; }
+    const ids = idsFor(key);
+    const id = ids.find(x=>/_r$/.test(x) && !peeled.has(x)) || ids.find(x=>!peeled.has(x));
+    const a = id ? anchorOf.get(id) : null;
+    if(!a){ node.el.style.display='none'; continue; }
+    const v = new THREE.Vector3().copy(a.world || a.off);
+    // skip muscles on the far side of the body: their label would float on the front
+    if(v.clone().sub(home.target).dot(fwd) > 0.02){ node.el.style.display='none'; continue; }
+    v.project(camera);
+    if(v.z > 1 || v.z < -1){ node.el.style.display='none'; continue; }
+    let x = (v.x*0.5+0.5)*r.width, y = (-v.y*0.5+0.5)*r.height;
+    if(x < 26 || x > r.width-26 || y < 18 || y > r.height-18){ node.el.style.display='none'; continue; }
+    let placed = false;
+    for(let t=0; t<5 && !placed; t++){
+      const y2 = y + (t===0 ? 0 : (t%2 ? 1 : -1) * (19 + t*4));
+      if(y2 < 16 || y2 > r.height-16) continue;
+      const clash = used.some(u=>Math.abs(u.x-x) < 54 && Math.abs(u.y-y2) < 16);
+      if(!clash){ y = y2; placed = true; }
+    }
+    if(!placed){ node.el.style.display='none'; continue; }
+    used.push({x,y});
+    node.el.style.display = 'block';
+    node.el.style.transform = `translate(${x}px, ${y}px) translate(-50%,-50%) translateZ(0)`;
+    shown++;
+  }
+}
+
+// ---------- peel one muscle at a time ----------
+const peelOrder = [];
+let peelLevel = 0;
+let peelClick = false;
+let toastTimer = null;
+function toast(msg){
+  const el = document.getElementById('toast');
+  if(!el) return;
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> el.classList.remove('on'), 2200);
+}
+const structSide = s => s.side==='right' ? 'right' : s.side==='left' ? 'left' : '';
+const structName = s => s.en + (structSide(s) ? ' · ' + structSide(s) : '');
+function peelMuscle(id, silent){
+  const s = structById.get(id), cell = cellOf.get(id);
+  if(!s || s.layer !== 'muscles' || peeled.has(id)) return;
+  peeled.add(id); peelOrder.push(id);
+  peelLevel = Math.max(peelLevel, depthOf.get(id) || 1);
+  if(cell !== undefined){
+    paintCell(cell, [255,244,214], 255);           // quick flash, then it is gone
+    if(paletteTex) paletteTex.needsUpdate = true;
+    setTimeout(applyHighlight, 110);
+  }
+  if(!silent) toast('Peeled: ' + structName(s));
+  updatePeelUI();
+}
+function restoreMuscle(id, silent){
+  const s = structById.get(id);
+  if(!s || !peeled.has(id)) return;
+  peeled.delete(id);
+  const i = peelOrder.lastIndexOf(id); if(i >= 0) peelOrder.splice(i,1);
+  applyHighlight();
+  if(!silent) toast('Restored: ' + structName(s));
+  updatePeelUI();
+}
+function togglePeel(s, silent){
+  if(!s) return;
+  if(s.layer !== 'muscles'){ if(!silent) toast('That is bone or tendon — pick a muscle.'); return; }
+  if(peeled.has(s.id)) restoreMuscle(s.id, silent); else peelMuscle(s.id, silent);
+}
+function peelNextLayer(){
+  peelLevel = Math.min(3, peelLevel + 1);
+  let n = 0;
+  for(const s of STRUCTS){
+    if(s.layer !== 'muscles' || peeled.has(s.id)) continue;
+    if((depthOf.get(s.id) || 1) <= peelLevel){ peeled.add(s.id); peelOrder.push(s.id); n++; }
+  }
+  applyHighlight(); updatePeelUI();
+  toast(n ? `Peeled ${n} muscle${n===1?'':'s'} — layer ${peelLevel} of 3.` : `Layer ${peelLevel} is already off.`);
+}
+function peelAllMuscles(){
+  let n = 0;
+  for(const s of STRUCTS) if(s.layer === 'muscles' && !peeled.has(s.id)){ peeled.add(s.id); peelOrder.push(s.id); n++; }
+  peelLevel = 3; applyHighlight(); updatePeelUI();
+  toast(n ? `Peeled ${n} muscles — bones and tendons remain.` : 'Nothing left to peel.');
+}
+function restoreAllMuscles(){
+  const n = peeled.size;
+  peeled.clear(); peelOrder.length = 0; peelLevel = 0;
+  applyHighlight(); updatePeelUI();
+  toast(n ? 'All muscles restored.' : 'Already complete.');
+}
+function peelListStruct(){ return STRUCTS.filter(s=>s.layer==='muscles').sort((a,b)=> (depthOf.get(a.id)-depthOf.get(b.id)) || a.en.localeCompare(b.en) || a.id.localeCompare(b.id)); }
+let peelRows = new Map();
+function buildPeelTab(){
+  const list = document.getElementById('peelList');
+  if(!list) return;
+  list.innerHTML = '';
+  peelRows = new Map();
+  for(const s of peelListStruct()){
+    const b = document.createElement('button');
+    b.className = 'prow';
+    b.dataset.id = s.id;
+    const d = depthOf.get(s.id) || 1;
+    b.innerHTML = `<span class="dot d${d}" title="${d===1?'superficial':d===2?'intermediate':'deep'}"></span>${s.en}<span class="sd">${(structSide(s)||'').toUpperCase()}</span>`;
+    b.onclick = ()=> togglePeel(s);
+    list.appendChild(b);
+    peelRows.set(s.id, b);
+  }
+  const search = document.getElementById('peelSearch');
+  if(search) search.oninput = ()=>{
+    const q = search.value.trim().toLowerCase();
+    for(const [id, b] of peelRows) b.style.display = (!q || structById.get(id).en.toLowerCase().includes(q) || id.includes(q)) ? '' : 'none';
+  };
+  document.getElementById('peelClickBtn').onclick = ()=> setPeelClick(!peelClick);
+  document.getElementById('peelLayer').onclick = peelNextLayer;
+  document.getElementById('peelBones').onclick = peelAllMuscles;
+  document.getElementById('undoPeel').onclick = ()=>{
+    const id = peelOrder[peelOrder.length-1];
+    if(id) restoreMuscle(id); else toast('Nothing peeled yet.');
+  };
+  document.getElementById('restoreAll').onclick = restoreAllMuscles;
+  updatePeelUI();
+}
+function updatePeelUI(){
+  const count = document.getElementById('peelCount');
+  if(count) count.textContent = `${peeled.size} of 206 peeled`;
+  for(const [id, b] of peelRows) b.classList.toggle('gone', peeled.has(id));
+  const layerBtn = document.getElementById('peelLayer');
+  if(layerBtn) layerBtn.textContent = peelLevel ? 'Peel next layer' : 'Peel outer layer';
+}
+
 // ---------- UI ----------
 let currentSide = 'both';
 let currentClip = null;
@@ -490,8 +778,19 @@ function buildTabs(){
   document.getElementById('tabs').addEventListener('click', e=>{
     const b = e.target.closest('button'); if(!b) return;
     document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on', x===b));
-    document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on', x.id === 'pane-'+b.dataset.pane));
+    const pane = b.dataset.pane;
+    document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on', x.id === 'pane-'+pane));
+    setPeelClick(pane === 'peel');
+    if(pane === 'peel') updatePeelUI();
   });
+}
+function setPeelClick(on){
+  peelClick = !!on;
+  const b = document.getElementById('peelClickBtn');
+  if(b){
+    b.classList.toggle('on', peelClick);
+    b.textContent = peelClick ? 'Tap body = peel' : 'Tap body = highlight';
+  }
 }
 const CATNAME = {lower:'Lower body', push:'Push', pull:'Pull', core:'Core', fullbody:'Full body', mobility:'Mobility'};
 const CLIPFOR = {'Bodyweight Squat':'squat','Push-up':'push_up','Pull-up / Chin-up':'chin_up','Crunch':'crunch',
@@ -524,21 +823,23 @@ function selectExercise(i){
   exCurrent = i;
   const e = EX[i];
   stopClip(); stopProcedural();
-  highlightKeys(e.primary, e.synergist, e.stabilizer);
+  highlightKeys(e.primary, e.synergist, e.stabilizer, undefined, e.antagonist);
   buildExercises();
   const clip = CLIPFOR[e.name];
   const chip=(k,cls)=>`<span class="mchip ${cls}">${prettyKey(k)}</span>`;
   const seenC = new Set();
   const uniq = arr => (arr||[]).filter(k=>{ const n=prettyKey(k); if(seenC.has(n)) return false; seenC.add(n); return true; });
+  const total = e.primary.length + e.synergist.length + e.stabilizer.length + (e.antagonist||[]).length;
   document.getElementById('detail').innerHTML = `
-    <h3>${e.name}</h3><div class="cat">${CATNAME[e.cat]||e.cat} · ${e.primary.length+e.synergist.length+e.stabilizer.length} muscle groups</div>
-    <div class="mchips">${uniq(e.primary).map(k=>chip(k,'p')).join('')}${uniq(e.synergist).map(k=>chip(k,'h')).join('')}${uniq(e.stabilizer).map(k=>chip(k,'s')).join('')}</div>
+    <h3>${e.name}</h3><div class="cat">${CATNAME[e.cat]||e.cat} · ${total} muscle groups</div>
+    <div class="mchips">${uniq(e.primary).map(k=>chip(k,'p')).join('')}${uniq(e.synergist).map(k=>chip(k,'h')).join('')}${uniq(e.stabilizer).map(k=>chip(k,'s')).join('')}${uniq(e.antagonist).map(k=>chip(k,'a')).join('')}</div>
     <ol>${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
     <div class="note tip"><b>Tip:</b> ${e.tip}</div>
     ${e.caution?`<div class="note cau"><b>Careful:</b> ${e.caution}</div>`:''}
     <div class="rowbtns"><button class="play" data-clip="${clip||''}" data-name="${e.name.replace(/"/g,'&quot;')}">${clip?'Play the 3D motion':'Animate this movement'}</button><button class="play ghost" data-focus="1">Frame this on the body</button></div>`;
   document.getElementById('detail').querySelectorAll('[data-clip]').forEach(b=> b.onclick = ()=>{
     if(b.dataset.clip) playClip(b.dataset.clip); else startProcedural(b.dataset.name);
+    highlightKeys(e.primary, e.synergist, e.stabilizer, undefined, e.antagonist);
   });
   const fb = document.getElementById('detail').querySelector('[data-focus]');
   if(fb) fb.onclick = ()=> viewZone(e.cat, e.primary);
@@ -614,6 +915,10 @@ function buildMuscles(){
       const next = new Map(highlight);
       g.ss.forEach(id=>{ on ? next.set(id, isBone?'bone':'prime') : next.delete(id); });
       setHighlightMap(next);
+      if(on){ roles = {prime:[g.n], helper:[], stab:[], ant:[]}; }
+      else { roles = null; }
+      paintRoles();
+      window.__chips = document.querySelectorAll('#groupchips button');
     };
     el.appendChild(b);
   };
@@ -625,17 +930,30 @@ function buildMuscles(){
     document.querySelectorAll('#groupchips button.on').forEach(b=>b.classList.remove('on'));
   };
   document.getElementById('isolateBtn').onclick = ()=>{
-    // toggles a strong dim: hide non-highlighted muscles by painting them dark
     isolating = !isolating;
-    if(isolating){
-      paintDefaults();
-      for(const l of LAYERS) if(l.id==='muscles') for(let c=l.cells[0]; c<=l.cells[1]; c++) paintCell(c, [44,50,62]);
-      for(const [id,lvl] of highlight){ const c=cellOf.get(id); if(c!==undefined) paintCell(c, COL[lvl]||COL.prime); }
-      if(paletteTex) paletteTex.needsUpdate = true;
-    } else applyHighlight();
+    document.getElementById('isolateBtn').classList.toggle('on', isolating);
+    if(isolating) applyIsolate(); else applyHighlight();
   };
 }
 let isolating = false;
+function applyIsolate(){
+  paintDefaults();
+  for(const l of LAYERS){
+    if(l.id==='bones'){ for(let c=l.cells[0]; c<=l.cells[1]; c++) paintCell(c, [58,64,78]); continue; }
+    if(l.id!=='muscles') continue;
+    for(let c=l.cells[0]; c<=l.cells[1]; c++){
+      const st = cellToStruct.get(c);
+      if(!st || highlight.has(st.id) || peeled.has(st.id)) continue;
+      paintCell(c, [46,52,64]);
+    }
+  }
+  for(const [id,lvl] of highlight){
+    if(peeled.has(id)) continue;
+    const c = cellOf.get(id);
+    if(c!==undefined) paintCell(c, COL[lvl]||COL.prime);
+  }
+  if(paletteTex) paletteTex.needsUpdate = true;
+}
 
 const CARDM = {
   'Low back':{p:['erector'],h:['glutes'],s:['abs','deepCore']},
@@ -677,35 +995,38 @@ const ray = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
 const tip = document.getElementById('tip');
 let lastHover = 0, downAt = null;
-
 function pickAt(clientX, clientY){
-  if(!skinned) return null;
+  if(!model) return null;
   const r = stage.getBoundingClientRect();
   ndc.x = ((clientX - r.left)/r.width)*2 - 1;
   ndc.y = -((clientY - r.top)/r.height)*2 + 1;
   ray.setFromCamera(ndc, camera);
   const targets = meshes.filter(m => m.visible !== false);
-  const hits = ray.intersectObjects(targets.length ? targets : [skinned], false);
+  const hits = ray.intersectObjects(targets, false);
   if(!hits.length) return null;
-  const uv = hits[0].uv;
+  const hit = hits[0];
+  const uv = hit.uv;
   if(!uv) return null;
   const cell = Math.min(PAL.cells-1, Math.max(0, Math.floor(uv.x * PAL.cells)));
   const s = cellToStruct.get(cell);
-  return s ? {struct:s, point:hits[0].point} : null;
+  if(!s) return null;
+  if(peeled.has(s.id)) return null;
+  return {struct:s, point:hit.point};
 }
 stage.addEventListener('pointermove', e=>{
   if(e.buttons) { tip.style.display='none'; return; }
   const now = performance.now();
-  if(now - lastHover < 90) return;
+  if(now - lastHover < 55) return;
   lastHover = now;
   const hit = pickAt(e.clientX, e.clientY);
   if(hit){
-    tip.textContent = hit.struct.en;
+    tip.textContent = structName(hit.struct) + (peelClick && hit.struct.layer==='muscles' ? '  ·  tap to peel' : '');
     const r = stage.getBoundingClientRect();
     tip.style.left = (e.clientX - r.left) + 'px';
     tip.style.top = (e.clientY - r.top) + 'px';
     tip.style.display = 'block';
-  } else tip.style.display='none';
+    renderer.domElement.style.cursor = peelClick && hit.struct.layer==='muscles' ? 'crosshair' : 'pointer';
+  } else { tip.style.display='none'; renderer.domElement.style.cursor='grab'; }
 });
 stage.addEventListener('pointerleave', ()=>{ tip.style.display='none'; });
 renderer.domElement.addEventListener('pointerdown', e=>{ downAt = {x:e.clientX, y:e.clientY}; });
@@ -715,34 +1036,72 @@ renderer.domElement.addEventListener('pointerup', e=>{
   downAt = null;
   if(moved > 6) return;
   const hit = pickAt(e.clientX, e.clientY);
-  if(hit){
-    const next = new Map(highlight);
-    if(next.has(hit.struct.id)) next.delete(hit.struct.id); else next.set(hit.struct.id, 'prime');
-    setHighlightMap(next);
-  }
+  if(!hit) return;
+  if(peelClick && hit.struct.layer === 'muscles'){ togglePeel(hit.struct); return; }
+  const next = new Map(highlight);
+  if(next.has(hit.struct.id)) next.delete(hit.struct.id); else next.set(hit.struct.id, 'prime');
+  setHighlightMap(next);
+  roles = {prime:[hit.struct.en], helper:[], stab:[], ant:[]};
+  paintRoles();
 });
 
 // ---------- camera views ----------
-function viewFront(){ setView(0,0,1, 2.35, 0.92); }
+function viewFront(){ setView(0,0,1, home.dist, home.target.y); }
 function setView(dx,dy,dz, dist, ty){
-  controls.target.set(0, ty===undefined?position0.y:ty, 0);
-  const d = camera.position.clone().sub(controls.target).length() || 2.4;
+  controls.target.set(home.target.x, ty===undefined?home.target.y:ty, home.target.z);
+  const d = camera.position.clone().sub(controls.target).length() || home.dist;
   camera.position.set(dx, dy, dz).normalize().multiplyScalar(dist || d).add(controls.target);
   controls.update();
 }
-const position0 = {y:0.92};
+function fitView(){
+  controls.target.copy(home.target);
+  camera.position.set(home.target.x + home.dist*0.34, home.target.y + home.dist*0.06, home.target.z + home.dist*0.94);
+  controls.update();
+}
+function zoomBy(f){
+  const off = camera.position.clone().sub(controls.target);
+  const len = off.length() || home.dist;
+  const next = THREE.MathUtils.clamp(len * f, controls.minDistance*1.01, controls.maxDistance*0.99);
+  camera.position.copy(controls.target).add(off.setLength(next));
+  controls.update();
+}
+let fullMode = false;
 document.getElementById('viewbar').addEventListener('click', e=>{
   const b = e.target.closest('button'); if(!b) return;
   const t = b.dataset.view;
-  const ty = 0.92, dist = home.dist;
+  const ty = home.target.y, dist = home.dist;
   if(t==='front') setView(0,0,1,dist,ty);
   else if(t==='back') setView(0,0,-1,dist,ty);
   else if(t==='left') setView(-1,0,0,dist,ty);
   else if(t==='right') setView(1,0,0,dist,ty);
+  else if(t==='zoomin') zoomBy(0.78);
+  else if(t==='zoomout') zoomBy(1.28);
+  else if(t==='fit') fitView();
   else if(t==='skin'){
     if(shellMesh){ shellMesh.visible = !shellMesh.visible; b.classList.toggle('on', shellMesh.visible); }
   }
-  else setView(0,0.18,1,home.dist*1.05,ty);
+  else if(t==='labels'){
+    showLabels = !showLabels;
+    b.classList.toggle('on', showLabels);
+    buildLabelNodes();
+    if(!showLabels) labelsEl.innerHTML = '';
+  }
+  else if(t==='full'){
+    fullMode = !fullMode;
+    document.body.classList.toggle('full', fullMode);
+    b.textContent = fullMode ? 'Side' : 'Big';
+    b.classList.toggle('on', fullMode);
+    requestAnimationFrame(()=>{ resize(); setTimeout(resize, 120); });
+  }
+});
+renderer.domElement.addEventListener('dblclick', e=>{
+  const r = stage.getBoundingClientRect();
+  ndc.x = ((e.clientX - r.left)/r.width)*2 - 1;
+  ndc.y = -((e.clientY - r.top)/r.height)*2 + 1;
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects(meshes.filter(m=>m.visible), false);
+  if(hits.length) controls.target.lerp(hits[0].point, 0.75);
+  zoomBy(0.62);
 });
 
 // ---------- load ----------
@@ -770,19 +1129,84 @@ function playClip(name){
 }
 function stopClip(){ if(currentClip){ currentClip.stop(); currentClip=null; } }
 
+// ---------- label anchors: centroid + dominant bone per muscle ----------
+function buildAnchors(mesh){
+  const geo = mesh.geometry, uv = geo.attributes.uv, pos = geo.attributes.position;
+  if(!uv || !pos) return 0;
+  const si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight;
+  const acc = new Map();
+  for(let i=0;i<uv.count;i++){
+    const cell = Math.min(PAL.cells-1, Math.max(0, Math.floor(uv.getX(i)*PAL.cells)));
+    const st = cellToStruct.get(cell);
+    if(!st || st.layer !== 'muscles') continue;
+    let a = acc.get(cell);
+    if(!a){ a = {n:0,x:0,y:0,z:0,w:new Map()}; acc.set(cell,a); }
+    a.n++; a.x += pos.getX(i); a.y += pos.getY(i); a.z += pos.getZ(i);
+    if(si && sw){
+      const js = [si.getX(i), si.getY(i), si.getZ(i), si.getW(i)];
+      const ws = [sw.getX(i), sw.getY(i), sw.getZ(i), sw.getW(i)];
+      for(let j=0;j<4;j++) if(ws[j] > 0) a.w.set(js[j], (a.w.get(js[j])||0) + ws[j]);
+    }
+  }
+  mesh.updateWorldMatrix(true, false);
+  let n = 0;
+  for(const [cell, a] of acc){
+    const st = cellToStruct.get(cell);
+    // skinned vertices live in bind space, so use bindMatrix (not matrixWorld)
+    const cen = new THREE.Vector3(a.x/a.n, a.y/a.n, a.z/a.n).applyMatrix4(mesh.bindMatrix);
+    let best = -1, bw = -1;
+    for(const [j,w] of a.w) if(w > bw){ bw = w; best = j; }
+    const bone = mesh.skeleton.bones[best] || mesh.skeleton.bones[0];
+    if(!bone) continue;
+    bone.updateWorldMatrix(true, false);
+    const off = cen.clone().applyMatrix4(new THREE.Matrix4().copy(bone.matrixWorld).invert());
+    anchorOf.set(st.id, {bone, off, world:cen.clone()});
+    n++;
+  }
+  return n;
+}
+
+function addGroundShadow(box, size){
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 128;
+  const cx = cv.getContext('2d');
+  const grd = cx.createRadialGradient(64,64,4,64,64,62);
+  grd.addColorStop(0,'rgba(0,0,0,0.55)');
+  grd.addColorStop(0.45,'rgba(0,0,0,0.26)');
+  grd.addColorStop(1,'rgba(0,0,0,0)');
+  cx.fillStyle = grd; cx.fillRect(0,0,128,128);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.MeshBasicMaterial({map:tex, transparent:true, depthWrite:false, opacity:0.85});
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(size*1.5, size*1.5), mat);
+  plane.rotation.x = -Math.PI/2;
+  plane.position.set(box.getCenter(new THREE.Vector3()).x, box.min.y + 0.004, box.getCenter(new THREE.Vector3()).z);
+  plane.renderOrder = -1;
+  scene.add(plane);
+}
+
 function setup(gltf){
   model = gltf.scene;
-  const pmrem = null;
+  let muscleSource = null;
   model.traverse(o=>{
     if(o.isSkinnedMesh){
       meshes.push(o); skinned = o;
       if(o.material && o.material.name === 'shell'){ shellMesh = o; o.visible = false; }
+      if(o.material && o.material.name === 'muscles') muscleSource = o;
       o.frustumCulled = false;
       const mat = o.material;
       mat.map = paletteTex;
       mat.color = new THREE.Color(1,1,1);
-      mat.roughness = 0.62;
-      mat.metalness = 0.02;
+      mat.roughness = mat.name==='bones' ? 0.42 : mat.name==='connective' ? 0.5 : 0.56;
+      mat.metalness = 0.0;
+      mat.envMapIntensity = mat.name==='connective' ? 1.15 : 0.9;
+      if(mat.name === 'muscles'){
+        // peeled muscles are cut out of the palette texture, so alias-free discard
+        mat.alphaTest = 0.45;
+        mat.transparent = false;
+        mat.depthWrite = true;
+        mat.side = THREE.FrontSide;
+      }
       mat.needsUpdate = true;
     }
     if(o.isBone){
@@ -791,21 +1215,25 @@ function setup(gltf){
     }
   });
   scene.add(model);
-  const box = new THREE.Box3().setFromObject(model);
+  model.updateMatrixWorld(true);
+  if(muscleSource) buildAnchors(muscleSource);
+  const box = new THREE.Box3().setFromObject(muscleSource || model);
   const size = box.getSize(new THREE.Vector3());
   const c = box.getCenter(new THREE.Vector3());
   const maxDim = Math.max(size.x,size.y,size.z);
-  const dist = maxDim / (2*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)) * 1.12;
-  home = {target:c.clone(), dist};
-  controls.target.set(c.x, c.y*0.92, c.z);
-  camera.position.set(c.x + dist*0.34, c.y*1.04, c.z + dist*0.94);
-  camera.near = Math.max(0.01, dist/80); camera.far = dist*24; camera.updateProjectionMatrix();
-  controls.minDistance = dist*0.28; controls.maxDistance = dist*1.9;
-  position0.y = controls.target.y;
+  const dist = maxDim / (2*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)) * 1.1;
+  home = {target:new THREE.Vector3(c.x, c.y*0.86, c.z), dist};
+  controls.target.copy(home.target);
+  camera.position.set(c.x + dist*0.34, c.y*1.02, c.z + dist*0.94);
+  camera.near = Math.max(0.005, dist/140); camera.far = dist*26; camera.updateProjectionMatrix();
+  controls.minDistance = dist*0.055; controls.maxDistance = dist*2.3;
+  addGroundShadow(box, maxDim);
   controls.update();
   mixer = new THREE.AnimationMixer(model);
   gltf.animations.forEach(a=> clips.set(a.name, a));
+  setPeelClick(document.querySelector('#tabs button.on')?.dataset.pane === 'peel');
   document.getElementById('loading').style.display='none';
+  paintRoles();
 }
 
 
@@ -868,13 +1296,16 @@ function tickProcedural(){
 }
 
 const clock = new THREE.Clock();
+let lastLabels = 0;
 function loop(){
   requestAnimationFrame(loop);
   const dt = clock.getDelta();
+  const now = performance.now();
   tickProcedural();
   if(mixer) mixer.update(dt);
   controls.update();
   renderer.render(scene, camera);
+  if(showLabels && now - lastLabels > 42){ lastLabels = now; updateLabels(); }
 }
 
 // init
@@ -893,11 +1324,17 @@ resize();
   tex.needsUpdate = true;
 }
 loop();
-buildTabs(); buildExercises(); buildPose(); buildMuscles(); buildCards();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
+buildTabs(); buildExercises(); buildPose(); buildMuscles(); buildCards(); buildPeelTab(); setPeelClick(false);
 
 window.__studio = {scene, camera, controls, bones, POSE, applyPose, startProcedural, stopProcedural, tickProcedural, get proc(){return proc}, poseHighlight, selectExercise, playClipByName,
   get skinned(){return skinned}, get root(){return model}, get hl(){return highlight}, get px(){return pixels},
-  get mixer(){return mixer}, get clips(){return clips}, get currentClip(){return currentClip}};
+  get mixer(){return mixer}, get clips(){return clips}, get currentClip(){return currentClip},
+  get peeled(){return peeled}, get roles(){return roles}, get labels(){return labelNodes},
+  peelMuscle, restoreMuscle, togglePeel, peelNextLayer, restoreAllMuscles, peelAllMuscles, setPeelClick, zoomBy, fitView, setView,
+  get anchors(){return anchorOf}, get depth(){return depthOf}, updateLabels, applyHighlight, idsFor, KEY2BASE, get home(){return home}};
 
 const loader = new GLTFLoader();
 try{

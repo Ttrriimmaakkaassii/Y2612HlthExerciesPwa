@@ -1,7 +1,7 @@
 {
   "name": "Y2612 Health Exercises — 3D Anatomy Studio",
   "short_name": "Y2612 Health",
-  "description": "Interactive 3D muscle and movement guide: 30 exercises with muscle highlighting, a pose playground, injury, pregnancy and remedy guidance.",
+  "description": "Interactive 3D muscle and movement guide v2.0: 30 exercises with muscle roles, a peelable 3D muscle model, pose playground, injury, pregnancy and remedy guidance.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
@@ -9,10 +9,31 @@
   "orientation": "any",
   "background_color": "#0a1019",
   "theme_color": "#111a28",
-  "categories": ["health", "fitness", "medical", "education"],
+  "categories": [
+    "health",
+    "fitness",
+    "medical",
+    "education"
+  ],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
-  ]
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "version": "2.0.0"
 }
