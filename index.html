@@ -2,8 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
-<title>Muscle &amp; Movement — 3D Anatomy Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+<title>Y2612 Health Exercises — 3D Anatomy Studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111a28">
+<meta name="description" content="Interactive 3D muscle and movement guide: 30 exercises with muscle highlighting, pose playground, injury, pregnancy and remedy guidance.">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Y2612 Health">
 <style>
   :root{
     --bg:#0a1019; --panel:#111a28; --panel2:#16202f; --line:#243146; --ink:#e8eef8;
@@ -111,7 +118,7 @@
 </head>
 <body>
 <header>
-  <h1>Muscle &amp; Movement — 3D Anatomy Studio</h1>
+  <h1>Y2612 Health Exercises — 3D Anatomy Studio</h1>
   <span class="sub">realistic human rig · 261 muscles, bones &amp; tendons · rotate, zoom, pose</span>
   <span class="warn">Educational only — not medical advice</span>
 </header>
@@ -893,6 +900,9 @@ resize();
   tex.needsUpdate = true;
 }
 loop();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
 buildTabs(); buildExercises(); buildPose(); buildMuscles(); buildCards();
 
 window.__studio = {scene, camera, controls, bones, POSE, applyPose, startProcedural, stopProcedural, tickProcedural, get proc(){return proc}, poseHighlight, selectExercise, playClipByName,

@@ -1,10 +1,21 @@
-# Muscle & Movement — 3D Anatomy Studio
+# Y2612 Health Exercises — 3D Anatomy Studio
 
-An interactive, single-file 3D anatomy and exercise guide. Open `index.html` in any modern
-browser — no build step, no server. The anatomical model is embedded in the page, so it works
-offline apart from the three.js library loaded from a CDN.
+An interactive 3D anatomy and exercise guide that installs like an app. Open `index.html` in any
+modern browser — no build step, no server. The anatomical model is embedded in the page, and a
+service worker caches the app and its three.js library, so once opened it works offline.
 
-**Live demo:** https://ttrriimmaakkaassii.github.io/muscle-studio-3d/
+## Install it as an app
+
+- **Android / Chrome / Edge:** open the live link, then menu → *Install app* (or the install icon in
+  the address bar).
+- **iPhone / iPad:** open the link in Safari → Share → *Add to Home Screen*.
+- **Desktop:** open the link in Chrome or Edge and click the install icon at the right of the
+  address bar.
+
+It opens full screen, keeps working with no connection, and remembers nothing about you — there is
+no account and no tracking.
+
+**Live app (installable PWA):** https://ttrriimmaakkaassii.github.io/Y2612HlthExerciesPwa/
 
 ![Movements](docs/screenshot-movements.png)
 
@@ -46,6 +57,10 @@ structure colours through the model's palette texture, so any muscle can be lit 
 | `build/template.html` | App source before the data and model are injected |
 | `build/build.py` | Assembles `index.html` from the template, rig metadata and base64 model |
 | `build/data.json` | Exercise, injury, pregnancy and remedy content |
+| `manifest.webmanifest` | PWA manifest (name, icons, standalone display) |
+| `sw.js` | Service worker: offline cache for the app and the three.js CDN files |
+| `icons/` | App icons (192, 512, maskable 512) |
+| `tools_icons.py` | Generates the icons |
 | `docs/` | Screenshots |
 
 ## Rebuild
