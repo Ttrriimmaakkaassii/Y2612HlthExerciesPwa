@@ -389,7 +389,7 @@ controls.maxPolarAngle = Math.PI*0.985;
 // studio environment + soft contact shadow = the main realism lift
 try{
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.06).texture;
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   pmrem.dispose();
 }catch(e){ console.warn('environment unavailable', e); }
 
@@ -1334,7 +1334,7 @@ window.__studio = {scene, camera, controls, bones, POSE, applyPose, startProcedu
   get mixer(){return mixer}, get clips(){return clips}, get currentClip(){return currentClip},
   get peeled(){return peeled}, get roles(){return roles}, get labels(){return labelNodes},
   peelMuscle, restoreMuscle, togglePeel, peelNextLayer, restoreAllMuscles, peelAllMuscles, setPeelClick, zoomBy, fitView, setView,
-  get anchors(){return anchorOf}, get depth(){return depthOf}, updateLabels, applyHighlight, idsFor, KEY2BASE, get home(){return home}};
+  get anchors(){return anchorOf}, get depth(){return depthOf}, updateLabels, applyHighlight, idsFor, KEY2BASE, get home(){return home}, renderer, get info(){return {calls:renderer.info.render.calls, tris:renderer.info.render.triangles, size:renderer.getSize(new THREE.Vector2()).toArray(), vp:renderer.getViewport(new THREE.Vector4()).toArray(), pr:renderer.getPixelRatio()}}};
 
 const loader = new GLTFLoader();
 try{
