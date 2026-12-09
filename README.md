@@ -1,6 +1,6 @@
 # Y2612 Health Exercises — 3D Anatomy Studio
 
-**Version 2.0** · an interactive 3D anatomy and exercise guide that installs like an app.
+**Version 2.1** · an interactive 3D anatomy and exercise guide that installs like an app.
 Open `index.html` in any modern browser — no build step, no server. The anatomical model is
 embedded in the page, and a service worker caches the app and its three.js library, so once
 opened it works offline.
@@ -20,22 +20,29 @@ no account and no tracking.
 
 ![Movements](docs/screenshot-movements.png)
 
-## What's new in v2.0
+## What's new in v2.1
 
-- **Peel** — take the muscles off one at a time, outside in. Tap a muscle on the body or in the
-  searchable list of all 206 muscles; it fades away and you see the bone, tendon and deeper
-  muscles underneath. "Peel outer layer" removes a whole depth layer, "Strip to bones" clears
-  everything, and you can restore one muscle or all of them. Every peel is named on screen.
-- **Muscle roles, always visible** — prime movers, helpers, stabilizers **and antagonists**
-  (the muscles that lengthen under control) are named in a panel beside the model and on the
-  body itself while a movement plays or you move a joint.
-- **The model is bigger and zoomable** — zoom buttons, scroll-wheel / pinch zoom down to a close-up
-  of a single muscle, double-click to zoom where you click, and a **Big** button that hides the
-  side panel so the body fills the window.
-- **More reactive and more realistic** — colour changes are immediate, the camera damps faster,
-  the scene uses a studio environment map for natural shading, hover names appear instantly, and
-  the overlay labels follow the pose.
-- The version number is shown at the top of the app.
+- **Stretch & shorten explorer** — pick any of 31 muscle groups (or tap a muscle on the body) and
+  drag one slider: stretch it to the left, shorten it to the right. The mannequin moves through the
+  joint range and every muscle is colour-coded by what it is doing:
+  **red = shortening, orange = assisting, blue = lengthening, teal = holding, gold = tendon loaded**.
+  A panel lists each group by name and the joint angle, with the movement and its tendon.
+- **If hurt is now interactive** — tap the spot on the body that hurts (or pick a card) and the app
+  selects that area, colours the muscles, and plays a gentle movement (e.g. knee → Glute Bridge,
+  shoulder → Face Pull). Each card still lists what to do and what to avoid.
+- **Organ view** — shows schematic organs (brain, lungs, heart, liver, stomach, kidneys, intestines,
+  bladder) with labels, and they are animated: the heart beats (~72/min), the lungs breathe
+  (~15/min), the stomach and intestines move. They are labelled as schematic, not to scale.
+- **Hide muscles / bones only** — one tap removes all muscles so you can see the skeleton and
+  organs inside; tap again to bring the muscles back. The Peel tab still removes muscles one at a
+  time.
+- **Big really fills the screen** — on phones and desktop the model now fills the whole stage, and
+  Big also requests real fullscreen. Camera fitting is based on the whole body, so the head and
+  feet stay in frame.
+- **Richer muscle shading** — deeper, per-muscle tones (each muscle gets a slightly different
+  value) with stronger key light and a softer environment, so individual muscles read clearly
+  instead of a flat pale surface.
+- Version badge in the header, title, footer and manifest.
 
 ## What it does
 
@@ -43,34 +50,47 @@ no account and no tracking.
   lights its muscles on a realistic 3D body: **red = prime mover, orange = helper,
   blue = stabilizer, violet = antagonist**, with step-by-step form, a tip and a caution. Eight
   movements play the rig's own animation clips; the rest use generated motion, so every movement
-  animates — with the roles and names still on screen.
+  animates — with the roles and names on screen.
 - **Pose** — 18 joint sliders (spine bend / side bend / twist, head nod and turn, shoulder raise
   forward / out / across / rotation, elbows, wrists, finger grip, knee raise, legs out, hip
   rotation, knees, point toes, toes up, foot inversion), each side or both, with the working
   muscles coloured live and an "active muscles" list underneath.
-- **Peel** — the layer-by-layer dissection described above.
-- **Muscles** — 41 muscle groups plus bones, click to highlight, "Isolate" dims the rest.
-- **If hurt / Pregnancy / Remedies** — gentle options and what to avoid; tap a card to see the
-  muscles involved on the body.
+- **Stretch** — the stretch/shorten explorer described above.
+- **Peel** — take the muscles off one at a time, outside in, each with its name; peel a whole depth
+  layer, strip to bones, restore one or all.
+- **Muscles** — 41 muscle groups plus bones, click to highlight, "Isolate" dims the rest,
+  "Hide muscles" and "Organs" give the inside view.
+- **If hurt / Pregnancy / Remedies** — body-tap injury guidance and gentle options; tap a card to
+  see the muscles involved and play a gentle movement.
 - **3D controls** — drag to rotate, scroll or pinch to zoom, right-drag to pan, front/back/side
-  views, "Skin" toggles the outer body shell, hover any muscle for its name, click to toggle it.
+  views, "Skin" toggles the outer body shell, hover any muscle for its name, double-click to zoom
+  where you click.
 
 Educational only — not medical advice. Guidance follows standard professional conventions
 (e.g. ACOG for prenatal exercise). Consult a professional for individual advice.
 
 ![Peeling the chest muscles](docs/screenshot-peel.png)
+![Stretch and shorten](docs/screenshot-stretch.png)
+![Schematic organs](docs/screenshot-organs.png)
+![If hurt](docs/screenshot-hurt.png)
 
-## The 3D model
+## Where the muscle facts come from
 
-[human-muscle-rig](https://github.com/robin38n/human-muscle-rig) v1.0.0 — a riggable human body
-with 261 muscles, bones and tendons on 76 joints, adapted from BodyParts3D. The viewer paints
-structure colours through the model's palette texture and cuts peeled muscles out of it, so any
-single muscle can be lit or removed without splitting the mesh.
+- Exercise and muscle-role text: [yuhonas/free-exercise-db](https://github.com/yuhonas/free-exercise-db)
+  (public domain), cross-checked with standard anatomy references — Wikipedia articles on the
+  squat, deadlift, push-up, pull-up, plank, lunge and biceps curl, and the Wikipedia article on
+  muscle contraction for the shortening / lengthening / isometric terms.
+- The 3D rig: [human-muscle-rig](https://github.com/robin38n/human-muscle-rig) v1.0.0 — a riggable
+  human body with 261 muscles, bones and tendons on 76 joints, adapted from BodyParts3D. The viewer
+  paints structure colours through the model's palette texture and cuts peeled muscles out of it,
+  so any single muscle can be lit or removed without splitting the mesh.
+- Organ geometry is drawn procedurally in the app as a schematic teaching layer, not a medical
+  model.
+
+## Credits
 
 - human-muscle-rig © 2026 Robin Neubauer, **CC BY 4.0**
 - Adapted from BodyParts3D, © The Database Center for Life Science, **CC BY 4.0**
-- Exercise text based on [yuhonas/free-exercise-db](https://github.com/yuhonas/free-exercise-db)
-  (public domain)
 
 ## Files
 

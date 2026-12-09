@@ -1,7 +1,7 @@
 {
   "name": "Y2612 Health Exercises — 3D Anatomy Studio",
   "short_name": "Y2612 Health",
-  "description": "Interactive 3D muscle and movement guide v2.0: 30 exercises with muscle roles, a peelable 3D muscle model, pose playground, injury, pregnancy and remedy guidance.",
+  "description": "Interactive 3D muscle and movement guide v2.1: 30 exercises with muscle roles, a peelable 3D muscle model, stretch/shorten explorer, schematic animated organs, and body-tap injury guidance.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
@@ -35,5 +35,5 @@
       "purpose": "maskable"
     }
   ],
-  "version": "2.0.0"
+  "version": "2.1.0"
 }
