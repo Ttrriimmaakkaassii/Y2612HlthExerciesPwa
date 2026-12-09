@@ -11,7 +11,8 @@ meta = json.load(open(RIG / 'human-muscle-rig.json'))
 data = json.load(open(BUILD / 'data.json'))
 
 structs = [{'id': s['id'], 'cell': s['cell'], 'layer': s['layer'], 'base': s['base'],
-            'en': s['names']['en'], 'side': s.get('side', ''), 'grp': s.get('group', '')}
+            'en': s['names']['en'], 'la': s['names'].get('la', ''), 'side': s.get('side', ''),
+            'grp': s.get('group', '')}
            for s in meta['structures']]
 groups = [{'id': g['id'], 'n': g['names']['en'], 'ss': g['structures']} for g in meta['groups']]
 joints = [{'name': j['name'], 'dof': j.get('dof', {}), 'limits': j.get('limits', {})}

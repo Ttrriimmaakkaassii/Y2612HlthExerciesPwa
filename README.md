@@ -1,6 +1,6 @@
 # Y2612 Health Exercises — 3D Anatomy Studio
 
-**Version 2.1** · an interactive 3D anatomy and exercise guide that installs like an app.
+**Version 2.2** · an interactive 3D anatomy and exercise guide that installs like an app.
 Open `index.html` in any modern browser — no build step, no server. The anatomical model is
 embedded in the page, and a service worker caches the app and its three.js library, so once
 opened it works offline.
@@ -20,7 +20,24 @@ no account and no tracking.
 
 ![Movements](docs/screenshot-movements.png)
 
-## What's new in v2.1
+## What's new in v2.2
+
+- **Muscles now contract and stretch** — when a movement is selected, posing or stretching, the
+  prime movers visibly swell as they shorten (up to ~1 cm of bulge), the antagonists flatten and
+  lengthen, stabilizers stay near rest, and everything eases between states instead of snapping.
+  A gentle pulse runs while an animation plays, so a working muscle reads as working.
+- **Hide / Fade / Isolate, with Latin names** — click any muscle to get a card with its English and
+  Latin name and three actions: **Hide** (remove it), **Fade** (make it semi-transparent so you see
+  what lies under it) and **Isolate** (dim everything else). Inspired by innerbody.com.
+- **Organs fixed inside the body** — the organ layer is now anchored to the skeleton itself (brain
+  in the skull, lungs in the ribcage, heart between them, liver, stomach, kidneys, intestines in
+  the abdomen, bladder in the pelvis) and each organ can be tapped for what it does. The heart and
+  lungs keep their animation.
+- **Better muscle look** — deeper, per-muscle colour, glossier surface and stronger key light so
+  individual muscles read clearly at close range.
+- Version badge in the header, title, footer and manifest.
+
+### From earlier releases
 
 - **Stretch & shorten explorer** — pick any of 31 muscle groups (or tap a muscle on the body) and
   drag one slider: stretch it to the left, shorten it to the right. The mannequin moves through the
@@ -30,18 +47,15 @@ no account and no tracking.
 - **If hurt is now interactive** — tap the spot on the body that hurts (or pick a card) and the app
   selects that area, colours the muscles, and plays a gentle movement (e.g. knee → Glute Bridge,
   shoulder → Face Pull). Each card still lists what to do and what to avoid.
-- **Organ view** — shows schematic organs (brain, lungs, heart, liver, stomach, kidneys, intestines,
-  bladder) with labels, and they are animated: the heart beats (~72/min), the lungs breathe
-  (~15/min), the stomach and intestines move. They are labelled as schematic, not to scale.
+- **Organ view** — the schematic organs sit inside the skeleton, are labelled, and are animated:
+  the heart beats (~72/min), the lungs breathe (~15/min), the stomach and intestines move. Tap one
+  for what it does. They are labelled as schematic, not to scale.
 - **Hide muscles / bones only** — one tap removes all muscles so you can see the skeleton and
   organs inside; tap again to bring the muscles back. The Peel tab still removes muscles one at a
   time.
 - **Big really fills the screen** — on phones and desktop the model now fills the whole stage, and
   Big also requests real fullscreen. Camera fitting is based on the whole body, so the head and
   feet stay in frame.
-- **Richer muscle shading** — deeper, per-muscle tones (each muscle gets a slightly different
-  value) with stronger key light and a softer environment, so individual muscles read clearly
-  instead of a flat pale surface.
 - Version badge in the header, title, footer and manifest.
 
 ## What it does
@@ -58,8 +72,8 @@ no account and no tracking.
 - **Stretch** — the stretch/shorten explorer described above.
 - **Peel** — take the muscles off one at a time, outside in, each with its name; peel a whole depth
   layer, strip to bones, restore one or all.
-- **Muscles** — 41 muscle groups plus bones, click to highlight, "Isolate" dims the rest,
-  "Hide muscles" and "Organs" give the inside view.
+- **Muscles** — 41 muscle groups plus bones, click for the muscle card (Latin name, Hide / Fade /
+  Isolate), "Hide muscles" and "Organs" give the inside view.
 - **If hurt / Pregnancy / Remedies** — body-tap injury guidance and gentle options; tap a card to
   see the muscles involved and play a gentle movement.
 - **3D controls** — drag to rotate, scroll or pinch to zoom, right-drag to pan, front/back/side
@@ -80,6 +94,8 @@ Educational only — not medical advice. Guidance follows standard professional 
   (public domain), cross-checked with standard anatomy references — Wikipedia articles on the
   squat, deadlift, push-up, pull-up, plank, lunge and biceps curl, and the Wikipedia article on
   muscle contraction for the shortening / lengthening / isometric terms.
+- UI ideas (muscle card with Latin name, Hide / Fade / Isolate, ghost layers) from
+  [innerbody.com](https://www.innerbody.com/).
 - The 3D rig: [human-muscle-rig](https://github.com/robin38n/human-muscle-rig) v1.0.0 — a riggable
   human body with 261 muscles, bones and tendons on 76 joints, adapted from BodyParts3D. The viewer
   paints structure colours through the model's palette texture and cuts peeled muscles out of it,

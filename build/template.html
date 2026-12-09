@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
-<title>Y2612 Health Exercises — 3D Anatomy Studio v2.1</title>
+<title>Y2612 Health Exercises — 3D Anatomy Studio v2.2</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#111a28">
 <meta name="description" content="Interactive 3D muscle and movement guide v2.0: 30 exercises with muscle highlighting, a peelable 3D muscle model, pose playground, injury, pregnancy and remedy guidance.">
@@ -46,6 +46,14 @@
   #roles .rmut{color:#7f92ab}
   #labels,#organLabels{inset:0;overflow:hidden}
   .olab{position:absolute;transform:translate(-50%,-50%);font-size:10px;line-height:1.2;padding:2px 6px;border-radius:5px;background:rgba(8,13,20,.85);border:1px solid #5a3a3a;color:#ffd9d9;white-space:nowrap}
+  .mcard,#ocard{position:absolute;z-index:9;display:none;min-width:186px;max-width:232px;background:rgba(9,14,22,.97);border:1px solid #3a4c68;border-radius:10px;padding:9px 10px;box-shadow:0 12px 26px rgba(0,0,0,.5)}
+  .mcard b{font-size:12.5px;display:block;line-height:1.25}
+  .mcard .lat{display:block;font-size:10.3px;color:#8fa0b8;font-style:italic;margin:2px 0 8px}
+  .mcard .mbtns{display:flex;gap:5px;flex-wrap:wrap}
+  .mcard button,#ocard button{background:rgba(22,32,47,.9);border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:4px 9px;font-size:11px;cursor:pointer;font-family:inherit}
+  .mcard button:hover,#ocard button:hover{border-color:var(--stab)}
+  #ocard b{font-size:12.5px;color:#ffb0a4;display:block}
+  #ocard p{margin:4px 0 8px;font-size:11.4px;line-height:1.45;color:#cfdaea}
   #organNote{position:absolute;left:12px;bottom:44px;display:none;font-size:11px;color:#cfdaea;background:rgba(10,16,25,.82);border:1px solid var(--line);border-left:3px solid #c0392b;border-radius:8px;padding:6px 10px;max-width:250px;pointer-events:none}
   .lab{position:absolute;transform:translate(-50%,-50%);font-size:10.5px;line-height:1.2;padding:2px 6px;border-radius:5px;background:rgba(8,13,20,.86);border:1px solid var(--line);border-left-width:3px;color:#eaf1fb;white-space:nowrap;will-change:transform}
   .lab::after{content:"";position:absolute;left:50%;bottom:-4px;width:1px;height:4px;background:currentColor;opacity:.5}
@@ -167,17 +175,20 @@
 </head>
 <body>
 <header>
-  <h1>Y2612 Health Exercises — 3D Anatomy Studio <span class="ver">v2.1</span></h1>
+  <h1>Y2612 Health Exercises — 3D Anatomy Studio <span class="ver">v2.2</span></h1>
   <span class="sub">realistic human rig · 206 peelable muscles · rotate, zoom, pose</span>
   <span class="warn">Educational only — not medical advice</span>
 </header>
 
 <main>
   <div id="stage">
-    <div id="loading"><div><b>Loading 3D anatomy…</b>206 muscles &amp; bones · v2.1<span class="bar"><i></i></span></div></div>
+    <div id="loading"><div><b>Loading 3D anatomy…</b>206 muscles &amp; bones · v2.2<span class="bar"><i></i></span></div></div>
     <div id="labels" class="overlay"></div>
     <div id="organLabels" class="overlay"></div>
     <div id="organNote">Schematic organs — not to scale. Heart and lungs are animated so you can see how they work.</div>
+    <div id="mcard" class="mcard"><b id="mcName">Muscle</b><span class="lat" id="mcLatin"></span>
+      <div class="mbtns"><button data-mc="hide">Hide</button><button data-mc="fade">Fade</button><button data-mc="isolate">Isolate</button><button data-mc="close">✕</button></div></div>
+    <div id="ocard"><b></b><p></p><button data-oc="close">✕ Close</button></div>
     <div id="legend2" class="overlay" style="display:none">
       <span><i style="background:#d93b2f"></i>Shortening</span>
       <span><i style="background:#e8892b"></i>Assisting</span>
@@ -280,7 +291,7 @@
     </div>
   </aside>
 </main>
-<footer id="credit"><b>Y2612 Health Exercises v2.1</b> · 3D model: human-muscle-rig © 2026 Robin Neubauer, CC BY 4.0 · adapted from BodyParts3D © Database Center for Life Science, CC BY 4.0</footer>
+<footer id="credit"><b>Y2612 Health Exercises v2.2</b> · 3D model: human-muscle-rig © 2026 Robin Neubauer, CC BY 4.0 · adapted from BodyParts3D © Database Center for Life Science, CC BY 4.0</footer>
 
 <script id="appData" type="application/json">__APPDATA__</script>
 <script id="modelData" type="text/plain">__MODELB64__</script>
@@ -352,7 +363,9 @@ function paintDefaults(){
       paintCell(c, col);
     }
   }
-  // peeled muscles are cut out of the palette texture (alpha-tested in the shader)
+  // faded muscles keep their tone at a lower alpha (screen-door dither in the shader)
+  for(const [id, a] of faded){ const st = structById.get(id); const c = cellOf.get(id); if(st && c!==undefined) paintCell(c, muscleTone(st.base), Math.round(a*255)); }
+  // peeled muscles are cut out of the palette texture
   for(const id of peeled){ const c = cellOf.get(id); if(c!==undefined) paintCell(c, [0,0,0], 0); }
   if(musclesHidden){
     const m = LAYERS.find(l=>l.id === 'muscles');
@@ -360,6 +373,7 @@ function paintDefaults(){
   }
 }
 const peeled = new Set();
+const faded = new Map();   // structure id -> alpha 0..1 (semi-transparent)
 let highlight = new Map();  // structure id -> 'prime' | 'helper' | 'stab' | 'ant' | 'bone'
 
 // per-structure anchors for the on-body labels (computed once from the geometry)
@@ -370,9 +384,10 @@ function applyHighlight(){
   for(const [id, level] of highlight){
     if(peeled.has(id) || musclesHidden) continue;
     const cell = cellOf.get(id);
-    if(cell!==undefined) paintCell(cell, COL[level] || COL.prime);
+    if(cell!==undefined) paintCell(cell, COL[level] || COL.prime, Math.round((faded.get(id) ?? 1) * 255));
   }
   if(paletteTex) paletteTex.needsUpdate = true;
+  setBulgeFromMap(highlight);
   if(isolating) applyIsolate();
 }
 // muscle key -> structure bases
@@ -903,37 +918,56 @@ function stretchPose(t){
   if(txt) txt.textContent = `${Math.round(Math.abs(t)*100)}% ${t<0?'longer':'shorter'}`;
 }
 
-// ---------- schematic organ layer ----------
+// ---------- schematic organ layer (anchored to the skeleton) ----------
 const ORGAN_DEFS = [
-  {id:'brain', name:'Brain', color:0xe0b6b6, shape:'s', pos:[0, 0.935, -0.005], scale:[0.058, 0.052, 0.062]},
-  {id:'lungL', name:'Left lung', color:0xd98a94, shape:'s', pos:[-0.062, 0.715, 0.02], scale:[0.045, 0.10, 0.05]},
-  {id:'lungR', name:'Right lung', color:0xd98a94, shape:'s', pos:[0.062, 0.715, 0.02], scale:[0.045, 0.10, 0.05]},
-  {id:'heart', name:'Heart', color:0xc0392b, shape:'s', pos:[0.014, 0.665, 0.038], scale:[0.045, 0.05, 0.042]},
-  {id:'liver', name:'Liver', color:0x7a3a2a, shape:'s', pos:[0.05, 0.60, 0.028], scale:[0.075, 0.042, 0.055]},
-  {id:'stomach', name:'Stomach', color:0xc98a5a, shape:'s', pos:[-0.04, 0.60, 0.028], scale:[0.05, 0.034, 0.04]},
-  {id:'kidneyL', name:'Left kidney', color:0x8b3a3a, shape:'s', pos:[-0.055, 0.575, -0.028], scale:[0.024, 0.044, 0.026]},
-  {id:'kidneyR', name:'Right kidney', color:0x8b3a3a, shape:'s', pos:[0.055, 0.575, -0.028], scale:[0.024, 0.044, 0.026]},
-  {id:'gut', name:'Intestines', color:0xd9a08a, shape:'t', pos:[0, 0.515, 0.028], scale:[0.075, 0.075, 0.075]},
-  {id:'bladder', name:'Bladder', color:0xd9c07a, shape:'s', pos:[0, 0.455, 0.03], scale:[0.03, 0.028, 0.03]}
+  {id:'brain', name:'Brain', info:'Control centre: thought, movement, senses, balance and memory.',
+   parts:[{c:0xe6b9b9, p:['head', 0, 0.055, 0.0], s:[0.052, 0.05, 0.058]},
+          {c:0xd9a8a8, p:['head', 0, 0.055, 0.0], s:[0.03, 0.036, 0.04]}]},
+  {id:'lungs', name:'Lungs', info:'Gas exchange: oxygen in, carbon dioxide out. They expand with every breath.',
+   parts:[{c:0xd98a94, p:['spine_05', -0.062, -0.02, 0.055], s:[0.042, 0.08, 0.045]},
+          {c:0xd98a94, p:['spine_05', 0.062, -0.02, 0.055], s:[0.042, 0.08, 0.045]},
+          {c:0xd0808a, p:['spine_05', -0.05, -0.095, 0.05], s:[0.038, 0.04, 0.042]},
+          {c:0xd0808a, p:['spine_05', 0.05, -0.095, 0.05], s:[0.038, 0.04, 0.042]}]},
+  {id:'heart', name:'Heart', info:'Pumps blood around the body — about 70 beats a minute at rest.',
+   parts:[{c:0xc0392b, p:['spine_03', 0.012, 0.085, 0.075], s:[0.042, 0.05, 0.04], r:[0.2, 0, -0.3]}]},
+  {id:'liver', name:'Liver', info:'Filters the blood, stores energy and makes bile for digestion.',
+   parts:[{c:0x7a3a2a, p:['spine_03', 0.05, -0.02, 0.06], s:[0.072, 0.04, 0.052], r:[0, 0, 0.15]}]},
+  {id:'stomach', name:'Stomach', info:'Breaks food down with acid and enzymes before it enters the gut.',
+   parts:[{c:0xc98a5a, p:['spine_03', -0.04, -0.01, 0.055], s:[0.046, 0.034, 0.038]}]},
+  {id:'kidneys', name:'Kidneys', info:'Filter waste from the blood and balance water and salts.',
+   parts:[{c:0x8b3a3a, p:['spine_03', -0.055, -0.06, -0.01], s:[0.023, 0.042, 0.025]},
+          {c:0x8b3a3a, p:['spine_03', 0.055, -0.06, -0.01], s:[0.023, 0.042, 0.025]}]},
+  {id:'gut', name:'Intestines', info:'Absorb nutrients and water; the gut moves food along by peristalsis.',
+   parts:[{c:0xd9a08a, p:['spine_03', 0, -0.115, 0.05], s:[0.065, 0.065, 0.065], t:true},
+          {c:0xd0a090, p:['spine_03', 0, -0.155, 0.05], s:[0.05, 0.05, 0.05], t:true}]},
+  {id:'bladder', name:'Bladder', info:'Stores urine until it is released.',
+   parts:[{c:0xd9c07a, p:['pelvis', 0, 0.02, 0.05], s:[0.028, 0.026, 0.028]}]}
 ];
 let organGroup = null, organParts = [], organVisible = false, musclesHidden = false;
 const organLabels = new Map();
 let boneMesh = null, connMesh = null;
 const organEl = document.getElementById('organLabels');
+function boneWorld(name){
+  const b = bones.get(name);
+  return b ? b.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(0, 1.0, 0.08);
+}
 function buildOrgans(box){
-  const H = box.max.y - box.min.y, y0 = box.min.y;
   const g = new THREE.Group();
   g.name = 'organs';
   for(const d of ORGAN_DEFS){
-    const geo = d.shape === 't' ? new THREE.TorusGeometry(1, 0.42, 12, 28) : new THREE.SphereGeometry(1, 22, 16);
-    const mat = new THREE.MeshStandardMaterial({color:d.color, roughness:0.5, metalness:0.0, envMapIntensity:0.45});
-    const m = new THREE.Mesh(geo, mat);
-    m.position.set(d.pos[0], y0 + d.pos[1]*H, d.pos[2]);
-    m.scale.set(d.scale[0], d.scale[1], d.scale[2]);
-    if(d.shape === 't') m.rotation.x = Math.PI/2;
-    m.userData.organ = d;
-    g.add(m);
-    organParts.push({mesh:m, base:m.scale.clone(), def:d});
+    for(const part of d.parts){
+      const anch = boneWorld(part.p[0]);
+      const geo = part.t ? new THREE.TorusGeometry(1, 0.4, 10, 24) : new THREE.SphereGeometry(1, 20, 14);
+      const mat = new THREE.MeshStandardMaterial({color:part.c, roughness:0.46, metalness:0.0, envMapIntensity:0.5});
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(anch.x + part.p[1], anch.y + part.p[2], anch.z + part.p[3]);
+      m.scale.set(part.s[0], part.s[1], part.s[2]);
+      if(part.r) m.rotation.set(part.r[0], part.r[1], part.r[2]);
+      if(part.t) m.rotation.x = Math.PI/2;
+      m.userData.organ = d;
+      g.add(m);
+      organParts.push({mesh:m, base:m.scale.clone(), def:d});
+    }
   }
   g.visible = false;
   scene.add(g);
@@ -953,7 +987,10 @@ function buildOrgans(box){
 function updateOrganLabels(){
   if(!organGroup || !organVisible || !organEl) return;
   const r = stage.getBoundingClientRect();
+  const seen = new Set();
   for(const {mesh, def} of organParts){
+    if(seen.has(def.id)) continue;
+    seen.add(def.id);
     const el = organLabels.get(def.id);
     if(!el) continue;
     const v = mesh.getWorldPosition(new THREE.Vector3()).project(camera);
@@ -970,10 +1007,10 @@ function tickOrgans(now){
   for(const p of organParts){
     const id = p.def.id;
     if(id === 'heart'){
-      const k = 1 + 0.09*Math.max(0, Math.sin(t*7.6));      // ~72 bpm
+      const k = 1 + 0.10*Math.max(0, Math.sin(t*7.6));
       p.mesh.scale.set(p.base.x*k, p.base.y*k, p.base.z*k);
-    } else if(id === 'lungL' || id === 'lungR'){
-      const k = 1 + 0.055*Math.sin(t*1.55);                 // ~15 breaths/min
+    } else if(id === 'lungs'){
+      const k = 1 + 0.06*Math.sin(t*1.55);
       p.mesh.scale.set(p.base.x*(1+0.02*Math.sin(t*1.55)), p.base.y*k, p.base.z*k);
     } else if(id === 'gut'){
       p.mesh.rotation.z = 0.03*Math.sin(t*0.9);
@@ -995,20 +1032,25 @@ function setOrgans(on){
   if(organVisible){
     setMusclesHidden(true);
     if(shellMesh) shellMesh.visible = false;
-    const c = home.center || home.target;
-    controls.target.set(c.x, c.y, c.z);
-    zoomBy(0.72);
-    roles = {prime:[], helper:[], stab:[], ant:[]};
-    roles = null;
-    if(roleRows !== STRETCH_UI) { /* organs are not muscle roles */ }
+    const c = boneWorld('spine_03');
+    const look = new THREE.Vector3(c.x, c.y + 0.02, c.z);
+    const dir = camera.position.clone().sub(controls.target);
+    if(dir.lengthSq() < 1e-4) dir.set(0.3, 0.05, 0.95);
+    dir.normalize();
+    controls.target.copy(look);
+    camera.position.copy(look).add(dir.multiplyScalar(home.dist * 0.52));
+    controls.update();
+    clearHighlight();
     const el = document.getElementById('rolelist');
-    if(el) el.innerHTML = '<div class="rl"><i style="background:#c0392b"></i><b style="color:#ff9a8d">Heart</b><span>beats, 72/min</span></div><div class="rl"><i style="background:#d98a94"></i><b style="color:#ffc0c8">Lungs</b><span>breathe, 15/min</span></div><div class="rl"><i style="background:#d9a08a"></i><b style="color:#f0c0a8">Intestines</b><span>peristalsis</span></div>';
+    if(el) el.innerHTML = '<div class="rl" style="display:block"><b style="color:#ff9a8d">Organs</b><br><span>Tap an organ to see what it does. The heart and lungs are animated.</span></div>';
     buildLabelNodes();
   } else {
     setMusclesHidden(false);
     if(boneMesh) boneMesh.visible = true;
     if(connMesh) connMesh.visible = true;
+    for(const el of organLabels.values()) el.style.display = 'none';
     paintRoles();
+    hideOrganCard();
   }
 }
 function setMusclesHidden(on){
@@ -1020,6 +1062,112 @@ function setMusclesHidden(on){
     if(connMesh) connMesh.visible = !musclesHidden;
   }
   applyHighlight();
+}
+// organ info card
+function hideOrganCard(){
+  const el = document.getElementById('ocard');
+  if(el) el.style.display='none';
+}
+function showOrganCard(org, clientX, clientY){
+  const el = document.getElementById('ocard');
+  if(!el) return;
+  el.querySelector('b').textContent = org.name;
+  el.querySelector('p').textContent = org.info;
+  const r = stage.getBoundingClientRect();
+  el.style.left = Math.min(r.width-240, Math.max(12, clientX - r.left + 14)) + 'px';
+  el.style.top = Math.min(r.height-110, Math.max(60, clientY - r.top - 10)) + 'px';
+  el.style.display = 'block';
+}
+
+// ---------- muscle contraction (bulge / stretch) + fade + info card ----------
+let bulgeAttr = null, bulgeCell = null, bulgeCur = null, bulgeBase = null, muscleFX = false;
+const BULGE = {prime:1, helper:0.55, stab:0.18, ant:-0.5, bone:0, short:1, assist:0.55, hold:0.18, long:-0.6, tendon:0};
+let cardStruct = null;
+function fadeFragment(shader){
+  shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      float cellAlpha = diffuseColor.a;
+      if (cellAlpha < 0.996) {
+        float dith = mod(floor(gl_FragCoord.x) + 2.0*floor(gl_FragCoord.y), 4.0) * 0.25 + 0.125;
+        if (cellAlpha <= 0.004 || dith > cellAlpha) discard;
+      }
+      diffuseColor.a = 1.0;`);
+}
+function attachMuscleFX(mesh){
+  const geo = mesh.geometry, uv = geo.attributes.uv, count = geo.attributes.position.count;
+  const arr = new Float32Array(count);
+  bulgeCell = new Int16Array(count);
+  for(let i=0;i<count;i++) bulgeCell[i] = Math.min(PAL.cells-1, Math.floor(uv.getX(i)*PAL.cells));
+  bulgeAttr = new THREE.BufferAttribute(arr, 1);
+  bulgeAttr.setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('aBulge', bulgeAttr);
+  bulgeCur = new Float32Array(PAL.cells);
+  bulgeBase = new Float32Array(PAL.cells);
+  const mat = mesh.material;
+  mat.alphaTest = 0; mat.transparent = false; mat.depthWrite = true;
+  mat.roughness = 0.44; mat.envMapIntensity = 0.8;
+  mat.onBeforeCompile = (shader)=>{
+    shader.vertexShader = 'attribute float aBulge;\n' + shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n\ttransformed += objectNormal * (aBulge * 0.013);');
+    fadeFragment(shader);
+  };
+  mat.needsUpdate = true;
+  muscleFX = true;
+}
+function attachFade(mat){
+  mat.alphaTest = 0; mat.transparent = false;
+  mat.onBeforeCompile = (shader)=>{ fadeFragment(shader); };
+  mat.needsUpdate = true;
+}
+function setBulgeFromMap(map){
+  if(!bulgeBase) return;
+  bulgeBase.fill(0);
+  if(!map || musclesHidden) return;
+  for(const [id, lvl] of map){ const c = cellOf.get(id); if(c!==undefined) bulgeBase[c] = BULGE[lvl] || 0; }
+}
+function tickBulge(now){
+  if(!muscleFX || !bulgeAttr) return;
+  const animating = !!(currentClip || proc);
+  const pulse = animating ? 1 + 0.22*Math.sin(now*0.006) : 1;
+  let maxd = 0;
+  for(let c=0;c<PAL.cells;c++){
+    const b = bulgeBase[c];
+    const target = b > 0 ? b * pulse : b;
+    const cur = bulgeCur[c];
+    let next = cur + (target - cur) * 0.16;
+    if(Math.abs(target - next) < 0.0015) next = target;
+    bulgeCur[c] = next;
+    const d = Math.abs(next - cur);
+    if(d > maxd) maxd = d;
+  }
+  if(maxd < 0.0008) return;
+  const arr = bulgeAttr.array;
+  for(let i=0;i<arr.length;i++) arr[i] = bulgeCur[bulgeCell[i]];
+  bulgeAttr.needsUpdate = true;
+}
+function fadeMuscle(id, alpha){
+  const st = structById.get(id);
+  if(!st || st.layer !== 'muscles') return;
+  faded.set(id, alpha);
+  applyHighlight();
+  toast('Faded: ' + structName(st) + ' — restore it from the Peel tab.');
+  updatePeelUI();
+}
+function showMuscleCard(st, clientX, clientY){
+  cardStruct = st;
+  const el = document.getElementById('mcard');
+  if(!el) return;
+  document.getElementById('mcName').textContent = st.en;
+  const la = st.la ? st.la.charAt(0).toUpperCase() + st.la.slice(1) : '';
+  document.getElementById('mcLatin').textContent = la + (structSide(st) ? ' · ' + structSide(st) : '');
+  const r = stage.getBoundingClientRect();
+  el.style.left = Math.min(r.width-235, Math.max(10, clientX - r.left + 14)) + 'px';
+  el.style.top = Math.min(r.height-118, Math.max(56, clientY - r.top - 12)) + 'px';
+  el.style.display = 'block';
+}
+function hideMuscleCard(){
+  const el = document.getElementById('mcard');
+  if(el) el.style.display = 'none';
+  cardStruct = null;
 }
 
 // ---------- peel one muscle at a time ----------
@@ -1052,7 +1200,7 @@ function peelMuscle(id, silent){
 function restoreMuscle(id, silent){
   const s = structById.get(id);
   if(!s || !peeled.has(id)) return;
-  peeled.delete(id);
+  peeled.delete(id); faded.delete(id);
   const i = peelOrder.lastIndexOf(id); if(i >= 0) peelOrder.splice(i,1);
   applyHighlight();
   if(!silent) toast('Restored: ' + structName(s));
@@ -1080,8 +1228,8 @@ function peelAllMuscles(){
   toast(n ? `Peeled ${n} muscles — bones and tendons remain.` : 'Nothing left to peel.');
 }
 function restoreAllMuscles(){
-  const n = peeled.size;
-  peeled.clear(); peelOrder.length = 0; peelLevel = 0;
+  const n = peeled.size + faded.size;
+  peeled.clear(); faded.clear(); peelOrder.length = 0; peelLevel = 0; hideMuscleCard();
   applyHighlight(); updatePeelUI();
   toast(n ? 'All muscles restored.' : 'Already complete.');
 }
@@ -1387,6 +1535,16 @@ function buildCards(){
 
 // ---------- picking ----------
 const ray = new THREE.Raycaster();
+function pickOrgan(clientX, clientY){
+  if(!organVisible || !organGroup) return null;
+  const r = stage.getBoundingClientRect();
+  ndcPick.x = ((clientX - r.left)/r.width)*2 - 1;
+  ndcPick.y = -((clientY - r.top)/r.height)*2 + 1;
+  ray.setFromCamera(ndcPick, camera);
+  const hits = ray.intersectObjects(organGroup.children, false);
+  return hits.length ? hits[0].object.userData.organ : null;
+}
+const ndcPick = new THREE.Vector2();
 const ndc = new THREE.Vector2();
 const tip = document.getElementById('tip');
 let lastHover = 0, downAt = null;
@@ -1432,6 +1590,8 @@ renderer.domElement.addEventListener('pointerup', e=>{
   if(moved > 6) return;
   const hit = pickAt(e.clientX, e.clientY);
   if(!hit) return;
+  const org = pickOrgan(e.clientX, e.clientY);
+  if(org){ showOrganCard(org, e.clientX, e.clientY); return; }
   if(hurtMode && hit.struct.layer === 'muscles'){
     const reg = regionFor(hit.struct);
     if(reg){ hurtSelect(reg); return; }
@@ -1443,7 +1603,22 @@ renderer.domElement.addEventListener('pointerup', e=>{
   setHighlightMap(next);
   roles = {prime:[hit.struct.en], helper:[], stab:[], ant:[]};
   paintRoles();
+  if(hit.struct.layer === 'muscles') showMuscleCard(hit.struct, e.clientX, e.clientY);
 });
+document.getElementById('mcard').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b || !cardStruct) return;
+  const act = b.dataset.mc;
+  if(act === 'hide'){ peelMuscle(cardStruct.id); hideMuscleCard(); }
+  else if(act === 'fade'){ fadeMuscle(cardStruct.id, 0.34); hideMuscleCard(); }
+  else if(act === 'isolate'){
+    isolating = true;
+    highlight = new Map([[cardStruct.id, 'prime']]);
+    applyIsolate(); hideMuscleCard();
+    toast('Isolated: ' + cardStruct.en);
+  }
+  else hideMuscleCard();
+});
+document.getElementById('ocard').addEventListener('click', e=>{ if(e.target.closest('button')) hideOrganCard(); });
 
 // ---------- camera views ----------
 function viewFront(){ setView(0,0,1, home.dist, home.target.y); }
@@ -1629,6 +1804,7 @@ function setup(gltf){
   scene.add(model);
   model.updateMatrixWorld(true);
   if(muscleSource) buildAnchors(muscleSource);
+  if(muscleSource) attachMuscleFX(muscleSource);
   const box = new THREE.Box3().setFromObject(model);
   const size = box.getSize(new THREE.Vector3());
   const c = box.getCenter(new THREE.Vector3());
@@ -1715,6 +1891,7 @@ function loop(){
   const dt = clock.getDelta();
   const now = performance.now();
   tickProcedural();
+  tickBulge(now);
   tickOrgans(now);
   if(mixer) mixer.update(dt);
   controls.update();
