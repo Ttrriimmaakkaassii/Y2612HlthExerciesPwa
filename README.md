@@ -1,9 +1,10 @@
 # Y2612 Health Exercises — 3D Anatomy Studio
 
-**Version 2.2** · an interactive 3D anatomy and exercise guide that installs like an app.
-Open `index.html` in any modern browser — no build step, no server. The anatomical model is
-embedded in the page, and a service worker caches the app and its three.js library, so once
-opened it works offline.
+**Version 3.0** · an interactive 3D anatomy and exercise guide that installs like an app.
+Open `index.html` in any modern browser — no build step, no server. The movement rig is embedded in
+the page; the Atlas loads `anatomy-male.glb` (7.6 MB) next to it the first time you open its tab.
+A service worker caches the app, the three.js library and the atlas model, so once opened it works
+offline.
 
 ## Install it as an app
 
@@ -20,7 +21,38 @@ no account and no tracking.
 
 ![Movements](docs/screenshot-movements.png)
 
-## What's new in v2.2
+## Atlas (v3.0)
+
+New in v3.0: a full anatomical atlas — skin, skeleton, muscles, organs, vessels and nerves as 128
+separate structures, with side/front/top section cuts, layer presets, per-structure
+hide/fade/isolate and a searchable structure list.
+
+## What's new in v3.0 — the Atlas
+
+- **A full anatomical atlas** (new **Atlas** tab): skin, skeleton, muscles, **41 organs**, **blood
+  vessels** and **nerves** — 128 separate named structures, 1.0 M triangles — in one model. Every
+  structure can be shown, hidden, faded or isolated on its own.
+- **Cut the body open.** Side (sagittal), front (coronal) and top (transverse) section planes with a
+  slider — slide through the head and the brain, eyes and airway open up, exactly like an atlas
+  plate. The cut surfaces are rendered double-sided so the section reads as solid tissue.
+- **Layer presets:** See inside (X-ray skin), Organs, Muscles, Vessels, Nerves, Everything.
+- **Tap anything** for a card with its name, system, category and what it does (heart, liver, brain,
+  pituitary, coronary arteries…), then **Hide**, **Fade**, **Isolate** or **Zoom** to it.
+- **Searchable structure list** of all 128 structures, grouped by system, and pinned labels that
+  never overlap.
+- **Camera:** front/back/left/right, Head / Torso / Pelvis / Whole presets, zoom, a slow turntable
+  (Spin) and Big (full screen). Rendering is on demand, so the atlas is light on battery.
+- The **Organs** buttons now open the real organ meshes in the Atlas instead of the schematic
+  placeholders.
+- Atlas model: **open-anatomy-3d** (CC BY 4.0) — adapted from **BodyParts3D** © DBCLS (CC BY 4.0),
+  **HuBMAP Human Reference Atlas** (CC BY 4.0) and **MakeHuman** (CC0). Credit is shown in the app
+  footer and in the Atlas tab.
+
+**Two honest notes:** in the Atlas the muscles are grouped into 41 regions (that is how the model is
+built); the **Movements / Pose / Peel** tabs use the 206-muscle rig when you need single muscles with
+movement roles. And the Atlas is a static anatomical pose — the rig is what animates.
+
+## What was new in v2.2
 
 - **Muscles now contract and stretch** — when a movement is selected, posing or stretching, the
   prime movers visibly swell as they shorten (up to ~1 cm of bulge), the antagonists flatten and

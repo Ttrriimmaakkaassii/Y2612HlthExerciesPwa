@@ -30,6 +30,11 @@ app = {
     'JOINTMETA': joints,
 }
 
+# full-body atlas catalog (open-anatomy-3d / BodyParts3D, CC BY 4.0)
+cat = json.load(open(ROOT / 'atlas' / 'catalog.json'))
+app['ATLAS'] = [{'key': c['key'], 'label': c['label'], 'system': c['system'],
+                 'category': c['category'], 'color': c['color']} for c in cat]
+
 tpl = open(BUILD / 'template.html').read()
 model_b64 = base64.b64encode(open(RIG / 'human-muscle-rig.glb', 'rb').read()).decode('ascii')
 

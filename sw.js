@@ -1,4 +1,4 @@
-const CACHE = 'y2612-hlth-v4';
+const CACHE = 'y2612-hlth-v5';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {

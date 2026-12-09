@@ -1,7 +1,7 @@
 {
-  "name": "Y2612 Health Exercises — 3D Anatomy Studio",
+  "name": "Y2612 Health Exercises — 3D Anatomy Studio & Atlas",
   "short_name": "Y2612 Health",
-  "description": "Interactive 3D muscle and movement guide v2.2: exercises with muscles that contract and stretch, a peelable/fadeable 3D model with Latin names, stretch explorer, animated organs inside the skeleton, and body-tap injury guidance.",
+  "description": "Interactive 3D muscle, movement and full-body anatomy atlas v3.0: skin, bones, 206 individual muscles, 41 muscle groups, organs, blood vessels and nerves; cross-section cuts, layer/fade/isolate, 30 exercises with muscle roles, stretch explorer, peel and injury/pregnancy guidance.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
@@ -35,5 +35,5 @@
       "purpose": "maskable"
     }
   ],
-  "version": "2.2.0"
+  "version": "3.0.0"
 }
