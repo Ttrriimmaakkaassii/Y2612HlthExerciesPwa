@@ -1,0 +1,117 @@
+{
+  "_source": "Inventory of the shared Dropbox folder HlthExercises (done/ + BrainSpeech), taken 2026-12-11. Videos stay in Dropbox; the app only links to them.",
+  "programs": [
+    {
+      "id": "brainNeuro", "folder": "brainNeuro",
+      "title": "NeuroGym — Rewind Your Mind & Feel Sharp Again",
+      "parts": 16, "region": "head", "tag": "Brain & nervous system",
+      "blurb": "Movement and coordination sequences presented as brain training, with cues about attention and balance.",
+      "url": "https://www.dropbox.com/scl/fo/cidsassi7spchjtzf6n69/AOMgv0iiK8BoSqtKEJQ5g5A/done/brainNeuro?rlkey=3dfjq2uf414n08hc9prlc69qk&dl=0"
+    },
+    {
+      "id": "BrainSpeech", "folder": "BrainSpeech",
+      "title": "The Art of Speaking — Be Impossible to Ignore",
+      "parts": 16, "region": "head", "tag": "Voice & breathing",
+      "blurb": "Speaking and presence training with captions; the breathing and throat work is what connects to this model.",
+      "url": "https://www.dropbox.com/scl/fo/cidsassi7spchjtzf6n69/ALIhay45RAJIjGa2fHHEB_Y/done/BrainSpeech?rlkey=3dfjq2uf414n08hc9prlc69qk&dl=0"
+    },
+    {
+      "id": "BrainTeezer", "folder": "BrainTeezer",
+      "title": "Happy Rhythms — Play Your Way to Stress-Free Living",
+      "parts": 16, "region": "head", "tag": "Stress & nervous system",
+      "blurb": "Rhythmic movement and breathing sessions aimed at calming the nervous system.",
+      "url": "https://www.dropbox.com/scl/fo/cidsassi7spchjtzf6n69/ANhFXcN_JOWSALfa2tcipK8/done/BrainTeezer?rlkey=3dfjq2uf414n08hc9prlc69qk&dl=0"
+    },
+    {
+      "id": "HlthBackPain", "folder": "HlthBackPain",
+      "title": "Back Pain Relief — Morning Stiffness, Desk-Job Back & Tight Hips",
+      "parts": 15, "region": "back", "tag": "Low back & hips",
+      "blurb": "A somatic-method series for stiff mornings and desk work; the lessons cue the deep back and hip muscles directly.",
+      "url": "https://www.dropbox.com/scl/fo/cidsassi7spchjtzf6n69/AGSxm_IvpR-1dLhEbXmzv3Y/done/HlthBackPain?rlkey=3dfjq2uf414n08hc9prlc69qk&dl=0"
+    },
+    {
+      "id": "HlthBackStrenghtening", "folder": "HlthBackStrenghtening",
+      "title": "Healthy Back Challenge — 21 Days to Fix Your Spine",
+      "parts": 8, "region": "back", "tag": "Spine & glutes",
+      "blurb": "A challenge-format series; lesson 1 releases the gluteal and thigh muscles together for spinal posture.",
+      "url": "https://www.dropbox.com/scl/fo/cidsassi7spchjtzf6n69/AC6MM596vtNBK6By0-qwHS4/done/HlthBackStrenghtening?rlkey=3dfjq2uf414n08hc9prlc69qk&dl=0"
+    },
+    {
+      "id": "HlthOsteozYoga", "folder": "HlthOsteozYoga",
+      "title": "Osteo Yoga — Neck, Back, Hip Flare-Up First Aid",
+      "parts": 16, "region": "whole", "tag": "Full body",
+      "blurb": "Gentle osteopathic flow with built-in first-aid sequences for neck, back and hip flare-ups.",
+      "url": "https://www.dropbox.com/scl/fo/cidsassi7spchjtzf6n69/AEILWkDwYUTSWbZzInd6mvc/done/HlthOsteozYoga?rlkey=3dfjq2uf414n08hc9prlc69qk&dl=0"
+    },
+    {
+      "id": "HlthOsteoPain", "folder": "HlthOsteoPain",
+      "title": "Osteo Yoga — Eliminate Pain, Align the Body",
+      "parts": 16, "region": "whole", "tag": "Full body alignment",
+      "blurb": "A longer alignment series covering the whole body region by region.",
+      "url": "https://www.dropbox.com/scl/fo/cidsassi7spchjtzf6n69/AGkZud33b0lN6nAOT18s0Pk/done/HlthOsteoPain?rlkey=3dfjq2uf414n08hc9prlc69qk&dl=0"
+    },
+    {
+      "id": "HlthKneeReset", "folder": "HlthKneeReset",
+      "title": "Fix Your Knees — Reset Your Knees, Rebuild Your Body",
+      "parts": 16, "region": "legs", "tag": "Knees & legs",
+      "blurb": "Knee-focused reset that also works the hips and ankles, because knee load depends on both.",
+      "url": "https://www.dropbox.com/scl/fo/cidsassi7spchjtzf6n69/AExAgh-XMeKhG9P6UiGRaVg/done/HlthKneeReset?rlkey=3dfjq2uf414n08hc9prlc69qk&dl=0"
+    },
+    {
+      "id": "HlthFootMassage", "folder": "HlthFootMassage",
+      "title": "Osteo Feet — Reverse Aging & Heal Your Body Through the Feet",
+      "parts": 16, "region": "legs", "tag": "Feet & gait",
+      "blurb": "Foot and ankle mobilisation with gait cues; the lessons walk through the small foot muscles.",
+      "url": "https://www.dropbox.com/scl/fo/cidsassi7spchjtzf6n69/ANWK7BSsJClI-wMRz7zmrSE/done/HlthFootMassage?rlkey=3dfjq2uf414n08hc9prlc69qk&dl=0"
+    },
+    {
+      "id": "hlthKidExercises", "folder": "hlthKidExercises",
+      "title": "Osteo Feet Kids — Play-Based Exercises for Straight Legs & Spine",
+      "parts": 16, "region": "legs", "tag": "Children",
+      "blurb": "Play-format sessions for children's foot posture, legs and spine. Adult supervision expected.",
+      "url": "https://www.dropbox.com/scl/fo/cidsassi7spchjtzf6n69/AF55GU76sj7KXMHwiYm-aDs/done/hlthKidExercises?rlkey=3dfjq2uf414n08hc9prlc69qk&dl=0"
+    },
+    {
+      "id": "HlthYogaBelly", "folder": "HlthYogaBelly",
+      "title": "Osteo Yoga for Belly Fat & Weight Loss",
+      "parts": 10, "region": "abdomen", "tag": "Core & abdomen",
+      "blurb": "Core and breathing work, including the Nauli isolation of the rectus abdominis shown in the captions.",
+      "url": "https://www.dropbox.com/scl/fo/cidsassi7spchjtzf6n69/AAAIObUcyreRV6ay_WbTE_Q/done/HlthYogaBelly?rlkey=3dfjq2uf414n08hc9prlc69qk&dl=0"
+    },
+    {
+      "id": "HlthFatBurnYoga", "folder": "HlthFatBurnYoga",
+      "title": "Fat Burn Yoga — Reprogram Your Body for Slimming",
+      "parts": 16, "region": "whole", "tag": "Full body",
+      "blurb": "Flowing sequences with breath work; presented as fat-burning yoga rather than a targeted anatomy drill.",
+      "url": "https://www.dropbox.com/scl/fo/cidsassi7spchjtzf6n69/AJZOYNRIqEUyB27CgBK8I4g/done/HlthFatBurnYoga?rlkey=3dfjq2uf414n08hc9prlc69qk&dl=0"
+    },
+    {
+      "id": "HlthProatateRelief", "folder": "HlthProatateRelief",
+      "title": "Prostate Relief — Fewer Night Trips, Less Pressure After 40",
+      "parts": 8, "region": "pelvis", "tag": "Pelvis & urinary",
+      "blurb": "Pelvic-floor and breath work presented for urinary comfort. Prostate symptoms need a doctor's check.",
+      "url": "https://www.dropbox.com/scl/fo/cidsassi7spchjtzf6n69/AGaDOyDbKQL4w3a9Tz_zRBE/done/HlthProatateRelief?rlkey=3dfjq2uf414n08hc9prlc69qk&dl=0"
+    },
+    {
+      "id": "HlthFaceMassage", "folder": "HlthFaceMassage",
+      "title": "Face Lifting — Sculpt Your Face & Look Younger",
+      "parts": 16, "region": "head", "tag": "Face & neck",
+      "blurb": "Face and neck massage sequence; the neck muscles and jaw are the structures to watch here.",
+      "url": "https://www.dropbox.com/scl/fo/cidsassi7spchjtzf6n69/AIlA_s6_aEo-FY2yBHjDqN0/done/HlthFaceMassage?rlkey=3dfjq2uf414n08hc9prlc69qk&dl=0"
+    },
+    {
+      "id": "HlthBlurryVision", "folder": "HlthBlurryVision",
+      "title": "Osteo Vision Fix — Dryness, Head Pressure & Blurry Vision",
+      "parts": 16, "region": "head", "tag": "Eyes & head",
+      "blurb": "Eye and head-region work presented for screen fatigue. Sudden vision change is a medical matter, not an exercise one.",
+      "url": "https://www.dropbox.com/scl/fo/cidsassi7spchjtzf6n69/AC1eRyKjH51QKTm0u9T8H1Q/done/HlthBlurryVision?rlkey=3dfjq2uf414n08hc9prlc69qk&dl=0"
+    },
+    {
+      "id": "HlthTaiShi", "folder": "HlthTaiShi",
+      "title": "Gentle Qigong for Seniors",
+      "parts": 16, "region": "whole", "tag": "Balance & mobility",
+      "blurb": "Slow standing qigong; useful for balance, ankle mobility and hip control.",
+      "url": "https://www.dropbox.com/scl/fo/cidsassi7spchjtzf6n69/AHdvfEv55L_5sQ8JFTB5AL0/done/HlthTaiShi?rlkey=3dfjq2uf414n08hc9prlc69qk&dl=0"
+    }
+  ]
+}

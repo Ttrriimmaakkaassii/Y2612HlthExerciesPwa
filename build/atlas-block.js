@@ -4,6 +4,7 @@
 // HuBMAP Human Reference Atlas (CC BY 4.0) and MakeHuman (CC0). Each structure is a
 // separate named mesh, so every layer can be shown, faded, isolated or cut away.
 const ATLAS_CAT = APP.ATLAS || [];
+const A_INFO = APP.ATLASINFO || {};
 const atlasMeta = new Map(ATLAS_CAT.map(c=>[c.key, c]));
 const A_SYSNAME = {skin:'Skin', skeleton:'Bones', muscles:'Muscles', organs:'Organs', vessels:'Vessels & blood', nerves:'Nerves'};
 const A_SYSCOL = {skin:'#e9b596', skeleton:'#ece5d0', muscles:'#a8544a', organs:'#d98a80', vessels:'#c0392b', nerves:'#f2c14e'};
@@ -79,6 +80,9 @@ const aLayerOn = {skin:true, skeleton:true, muscles:true, organs:true, vessels:t
 const aHidden = new Set(), aFaded = new Set();
 let aSel = null, aIsolate = false, aXray = true, aSpin = false, aSpinDir = 1;
 let aSection = {axis:'off', pos:0.5};
+let aLabelsOn = true;
+let aRegion = 'whole';
+const aRegionKeys = new Map();      // structure key -> region id
 let aDirty = true;              // render the atlas only when something changed
 const aClip = new THREE.Plane(new THREE.Vector3(-1,0,0), 0);
 const aTip = document.getElementById('tip');
@@ -135,6 +139,39 @@ function aGroundShadow(box, size){
   aScene.add(p);
 }
 
+const A_REGION_LABELS = {whole:'Whole body', head:'Head & neck', back:'Back & spine', chest:'Chest', abdomen:'Abdomen', pelvis:'Pelvis', arms:'Arms', legs:'Legs'};
+const A_REGION_SETS = {
+  head: ['skull','mandible','teeth','brain','cerebellum','brainstem','pituitary','eye_l','eye_r','salivary_glands','tongue','pharynx','larynx','cranial_nerves','trachea','neck_muscles_l','neck_muscles_r','spine_cervical'],
+  chest: ['ribs_l','ribs_r','sternum','spine_thoracic','clavicle_l','clavicle_r','scapula_l','scapula_r','heart','lung_l','lung_r','bronchi','thymus','breast_l','breast_r','pulmonary_vessels','vena_cava_superior','coronary_arteries','diaphragm','chest_muscles_l','chest_muscles_r','intercostals_l','intercostals_r','shoulder_girdle_muscles_l','shoulder_girdle_muscles_r','trapezius_l','trapezius_r','aorta','arteries_thorax','veins_thorax'],
+  back: ['back_muscles_l','back_muscles_r','spine_thoracic','spine_lumbar','spine_cervical','trapezius_l','trapezius_r','intercostals_l','intercostals_r','abdominal_muscles','shoulder_girdle_muscles_l','shoulder_girdle_muscles_r'],
+  abdomen: ['spine_lumbar','liver','gallbladder','stomach','pancreas','spleen','kidney_l','kidney_r','adrenal_l','adrenal_r','colon','small_intestine','esophagus','ureter_l','ureter_r','abdominal_muscles','back_muscles_l','back_muscles_r','arteries_abdomen','veins_abdomen','vena_cava_inferior'],
+  pelvis: ['pelvis','bladder','prostate','reproductive','uterus','vagina','ovary_l','ovary_r','fallopian_tubes','pelvic_floor','hip_l','hip_r','arteries_pelvis','veins_pelvis'],
+  arms: ['humerus_l','humerus_r','forearm_l','forearm_r','hand_l','hand_r','deltoid_l','deltoid_r','upper_arm_muscles_l','upper_arm_muscles_r','forearm_muscles_l','forearm_muscles_r','hand_muscles_l','hand_muscles_r','shoulder_l','shoulder_r','elbow_l','elbow_r','wrist_l','wrist_r','arteries_arm_l','arteries_arm_r','veins_arm_l','veins_arm_r'],
+  legs: ['femur_l','femur_r','patella_l','patella_r','lower_leg_l','lower_leg_r','foot_l','foot_r','quadriceps_l','quadriceps_r','hamstrings_l','hamstrings_r','gluteal_l','gluteal_r','adductors_l','adductors_r','iliopsoas_l','iliopsoas_r','calf_l','calf_r','shin_muscles_l','shin_muscles_r','foot_muscles_l','foot_muscles_r','hip_l','hip_r','knee_l','knee_r','ankle_l','ankle_r','arteries_leg_l','arteries_leg_r','veins_leg_l','veins_leg_r']
+};
+function aRegionOf(key){
+  if(key === 'skin') return 'whole';
+  for(const [reg, list] of Object.entries(A_REGION_SETS)) if(list.includes(key)) return reg;
+  const m = key.match(/_(arm|leg)_[lr]$/);
+  if(m) return m[1] === 'arm' ? 'arms' : 'legs';
+  if(/_head|_neck/.test(key)) return 'head';
+  if(/_thorax|_chest/.test(key)) return 'chest';
+  if(/_abdomen/.test(key)) return 'abdomen';
+  if(/_pelvis/.test(key)) return 'pelvis';
+  return 'whole';
+}
+function aRegionBox(id){
+  const box = new THREE.Box3();
+  let any = false;
+  for(const [key, o] of aKeyMesh){
+    if(aRegionKeys.get(key) !== id) continue;
+    const b = aKeyBox.get(key);
+    if(!b) continue;
+    box.union(b); any = true;
+  }
+  return any ? box : null;
+}
+
 function aBuildMaterials(){
   aRoot.updateMatrixWorld(true);
   aRoot.traverse(o=>{
@@ -167,6 +204,7 @@ function aBuildMaterials(){
     aKeyMat.set(key, mat);
     aKeyCol.set(key, col.clone());
     aKeyBox.set(key, new THREE.Box3().setFromObject(o));
+    aRegionKeys.set(key, aRegionOf(key));
   });
 }
 
@@ -175,7 +213,8 @@ function aApplyLayers(){
   let shown = 0;
   for(const o of aMeshes){
     const key = o.name, sys = o.userData.sys;
-    const on = aLayerOn[sys] !== false && !aHidden.has(key);
+    const inRegion = aRegion === 'whole' || aRegionKeys.get(key) === aRegion || key === 'skin';
+    const on = aLayerOn[sys] !== false && !aHidden.has(key) && inRegion;
     o.visible = on;
     if(!on) continue;
     shown++;
@@ -293,6 +332,7 @@ function aBuildLabelNodes(){
   aLabelEls.clear();
   if(!aRoot) return;
   const keys = [];
+  if(!aLabelsOn) return;
   for(const o of aMeshes){
     if(!o.visible) continue;
     const sys = o.userData.sys;
@@ -396,6 +436,27 @@ function aSelect(key, focus){
     card.querySelector('.cat').textContent = (A_SYSNAME[meta.system] || meta.system) + ' · ' + meta.category;
     card.querySelector('.what').textContent = A_WHAT[key] || 'A separate anatomical structure in this Atlas. Tap Isolate or Fade to see what lies around it.';
     card.querySelector('.sw').style.background = meta.color;
+    const info = A_INFO[key] || {};
+    const ir = card.querySelector('.irows');
+    if(ir){
+      const rows = [];
+      if(info.la) rows.push(['Latin', info.la]);
+      if(info.supply) rows.push(['Blood supply', info.supply]);
+      if(info.nerve) rows.push(['Nerve supply', info.nerve]);
+      if(info.relations) rows.push(['Relations', info.relations]);
+      ir.innerHTML = rows.map(r=>`<div class="irow"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');
+      ir.style.display = rows.length ? 'block' : 'none';
+    }
+    const rel = card.querySelector('.rel');
+    if(rel){
+      const list = (info.related || []).filter(k=>aKeyMesh.has(k));
+      rel.innerHTML = list.length
+        ? `<div class="rh">Related on the model</div><div class="rchips">${list.map(k=>`<button data-rel="${k}">${(atlasMeta.get(k)||{}).label||k}</button>`).join('')}</div>`
+        : '';
+    }
+    const colInp = card.querySelector('#aColor');
+    if(colInp) colInp.value = '#' + aKeyCol.get(key).getHexString();
+    card.querySelector('.sw').style.background = meta.color;
     card.querySelector('[data-a="hide"]').textContent = aHidden.has(key) ? 'Show' : 'Hide';
     card.querySelector('[data-a="fade"]').textContent = aFaded.has(key) ? 'Solid' : 'Fade';
     card.querySelector('[data-a="iso"]').textContent = aIsolate ? 'Isolate off' : 'Isolate';
@@ -417,6 +478,140 @@ function aClearSel(){
   aApplySelection(); aBuildLabelNodes();
   document.querySelectorAll('#aStructList .srow').forEach(x=>x.classList.remove('on'));
 }
+function aSetRegion(id){
+  if(!aReady) return;
+  aRegion = id || 'whole';
+  document.querySelectorAll('#aRegions button').forEach(b=>b.classList.toggle('on', b.dataset.region === aRegion));
+  aApplyLayers();
+  if(aRegion === 'whole'){
+    if(aHome){ aCtl.target.copy(aHome.target); if(aActive) aFrame(); }
+  } else {
+    const box = aRegionBox(aRegion);
+    if(box){
+      const c = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const rad = Math.max(0.05, Math.max(size.y, size.x)*0.5);
+      const half = Math.tan(THREE.MathUtils.degToRad(aCam.fov)/2);
+      const d = Math.max(rad/half*1.2, 0.22);
+      const dir = aCam.position.clone().sub(aCtl.target);
+      if(dir.lengthSq() < 1e-5) dir.set(0.12, 0.05, 1);
+      aCtl.target.copy(c);
+      aCam.position.copy(c).add(dir.normalize().multiplyScalar(d));
+      aCam.near = Math.max(0.003, d/120); aCam.updateProjectionMatrix();
+      aCtl.update();
+    }
+  }
+  aDirty = true;
+  aBuildLabelNodes();
+  const st = aEl('aSectionNote');
+  if(st && aSection.axis !== 'off') aSectionNoteRefresh();
+}
+function aSectionNoteRefresh(){
+  const t = aSection.axis === 'side' ? 'Sagittal cut' : aSection.axis === 'front' ? 'Coronal cut' : aSection.axis === 'top' ? 'Transverse cut' : 'No cut';
+  const el = aEl('aSectionNote'); if(el) el.textContent = t + (aRegion !== 'whole' ? ' · ' + (A_REGION_LABELS[aRegion]||aRegion) : '');
+}
+function aSliceRegion(id){
+  if(!aHome) return;
+  aSetRegion(id);
+  const box = aRegionBox(id);
+  if(!box) return;
+  const w = aHome.box.max.x - aHome.box.min.x;
+  const pos = ((box.getCenter(new THREE.Vector3()).x - aHome.box.min.x) / (w || 1));
+  aSection = {axis:'side', pos: Math.min(0.95, Math.max(0.05, pos))};
+  document.querySelectorAll('#aSection button[data-axis]').forEach(b=>b.classList.toggle('on', b.dataset.axis === 'side'));
+  aApplySection();
+  // look square at the cut surface so it reads as a plate
+  const dirs = {side:[1,0.03,0.05], front:[0.03,0.03,1], top:[0.03,1,0.03]};
+  const dir = dirs[aSection.axis] || dirs.side;
+  const c = box.getCenter(new THREE.Vector3());
+  const dist = aCam.position.distanceTo(aCtl.target) || 0.6;
+  aCtl.target.copy(c);
+  aCam.position.copy(c).add(new THREE.Vector3(dir[0],dir[1],dir[2]).normalize().multiplyScalar(dist));
+  aCtl.update();
+  aDirty = true;
+}
+function aSnapshotURL(){
+  if(!aActive || !aReady) return null;
+  aDirty = true;
+  renderer.render(aScene, aCam);
+  try{
+    const src = renderer.domElement;
+    const out = document.createElement('canvas');
+    out.width = src.width; out.height = src.height;
+    const cx = out.getContext('2d');
+    const g = cx.createRadialGradient(out.width*0.5, out.height*0.1, 20, out.width*0.5, out.height*0.55, out.height*1.1);
+    g.addColorStop(0, '#16233a'); g.addColorStop(1, '#0a1019');
+    cx.fillStyle = g; cx.fillRect(0, 0, out.width, out.height);
+    cx.drawImage(src, 0, 0);
+    cx.font = '600 ' + Math.round(out.width*0.016) + 'px system-ui, sans-serif';
+    cx.fillStyle = 'rgba(232,238,248,0.55)';
+    cx.fillText('Y2612 Health Exercises · Atlas v3.1', Math.round(out.width*0.02), out.height - Math.round(out.height*0.03));
+    if(aSel && atlasMeta.get(aSel)){
+      cx.fillStyle = 'rgba(255,201,139,0.9)';
+      cx.fillText(atlasMeta.get(aSel).label, Math.round(out.width*0.02), out.height - Math.round(out.height*0.062));
+    }
+    return out.toDataURL('image/png');
+  }catch(e){ return null; }
+}
+function aPosterStore(){ try{ return JSON.parse(localStorage.getItem('y2612-posters') || '[]'); }catch(e){ return []; } }
+function aPosterSave(url){
+  try{
+    const list = aPosterStore();
+    list.unshift({url, at: Date.now()});
+    localStorage.setItem('y2612-posters', JSON.stringify(list.slice(0, 6)));
+  }catch(e){}
+  aRenderGallery();
+}
+function aSavePoster(){
+  const url = aSnapshotURL();
+  if(!url){ toast('Open the Atlas first'); return; }
+  const a = document.createElement('a');
+  a.href = url; a.download = 'anatomy-poster-' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.png';
+  document.body.appendChild(a); a.click(); a.remove();
+  aPosterSave(url);
+  toast('Poster saved to your downloads');
+}
+function aRenderGallery(){
+  const host = aEl('aGallery'); if(!host) return;
+  const list = aPosterStore();
+  host.innerHTML = list.length ? '' : '<span class="hintline">No posters yet — open the Atlas, frame a view and press Poster.</span>';
+  list.forEach((p, i)=>{
+    const d = document.createElement('div'); d.className = 'pth';
+    d.innerHTML = `<img src="${p.url}" alt="Saved anatomy poster ${i+1}"><button title="Delete">×</button>`;
+    d.querySelector('img').onclick = ()=>{
+      const a = document.createElement('a'); a.href = p.url; a.download = 'anatomy-poster.png'; a.click();
+    };
+    d.querySelector('button').onclick = ()=>{
+      const l = aPosterStore().filter((_, j)=> j !== i);
+      try{ localStorage.setItem('y2612-posters', JSON.stringify(l)); }catch(e){}
+      aRenderGallery();
+    };
+    host.appendChild(d);
+  });
+}
+
+// ---------- 3. programs from the shared library ----------
+function buildPrograms(){
+  const host = document.getElementById('programcards');
+  if(!host) return;
+  const progs = APP.PROGRAMS || [];
+  host.innerHTML = '';
+  progs.forEach(p=>{
+    const card = document.createElement('div');
+    card.className = 'pcard';
+    card.innerHTML = `<div class="ptop"><b>${p.title}</b><span class="ptag">${p.tag}</span></div>
+      <div class="pmeta">${p.parts} video files · ${(A_REGION_LABELS[p.region]||p.region)}</div>
+      <p>${p.blurb}</p>
+      <div class="pbtns"><button data-model="1">Show region on 3D model</button><a href="${p.url}" target="_blank" rel="noopener">Open videos in Dropbox ↗</a></div>`;
+    card.querySelector('[data-model]').onclick = ()=>{
+      showPane('atlas');
+      const run = ()=>{ if(!aReady){ setTimeout(run, 400); return; } aPreset('inside'); aSetRegion(p.region); };
+      run();
+    };
+    host.appendChild(card);
+  });
+}
+
 function aSetActive(on){
   aActive = !!on;
   if(aActive){
@@ -590,7 +785,34 @@ function aBindUI(){
       aDirty = true;
     };
   });
+  document.querySelectorAll('#aRegions button').forEach(b=>{
+    b.onclick = ()=> aSetRegion(b.dataset.region);
+  });
+  document.querySelectorAll('#aCuts button[data-cut]').forEach(b=>{
+    b.onclick = ()=> aSliceRegion(b.dataset.cut);
+  });
+  const pbtn = aEl('aPosterBtn');
+  if(pbtn) pbtn.onclick = ()=> aSavePoster();
+  const lbtn = aEl('aLabelsBtn');
+  if(lbtn) lbtn.onclick = ()=>{ aLabelsOn = !aLabelsOn; lbtn.classList.toggle('on', aLabelsOn); aBuildLabelNodes(); aDirty = true; };
+  const colInp = aEl('aColor');
+  if(colInp) colInp.oninput = ()=>{
+    if(!aSel) return;
+    const c = new THREE.Color(colInp.value);
+    aKeyCol.set(aSel, c);
+    const mat = aKeyMat.get(aSel); if(mat){ mat.color.copy(c); mat.needsUpdate = true; }
+    aDirty = true;
+  };
+  const creset = aEl('aColorReset');
+  if(creset) creset.onclick = ()=>{
+    if(!aSel) return;
+    const meta = atlasMeta.get(aSel); if(!meta) return;
+    aKeyCol.set(aSel, new THREE.Color(meta.color));
+    aApplySelection(); aDirty = true;
+  };
   document.getElementById('acard').addEventListener('click', e=>{
+    const relB = e.target.closest('button[data-rel]');
+    if(relB){ aSelect(relB.dataset.rel, true); return; }
     const b = e.target.closest('button'); if(!b || !aSel) return;
     const act = b.dataset.a;
     if(act === 'hide'){

@@ -1,6 +1,6 @@
 # Y2612 Health Exercises — 3D Anatomy Studio
 
-**Version 3.0** · an interactive 3D anatomy and exercise guide that installs like an app.
+**Version 3.1** · an interactive 3D anatomy and exercise guide that installs like an app.
 Open `index.html` in any modern browser — no build step, no server. The movement rig is embedded in
 the page; the Atlas loads `anatomy-male.glb` (7.6 MB) next to it the first time you open its tab.
 A service worker caches the app, the three.js library and the atlas model, so once opened it works
@@ -27,7 +27,34 @@ New in v3.0: a full anatomical atlas — skin, skeleton, muscles, organs, vessel
 separate structures, with side/front/top section cuts, layer presets, per-structure
 hide/fade/isolate and a searchable structure list.
 
-## What's new in v3.0 — the Atlas
+## What's new in v3.1 — structure knowledge, regions, posters, programs
+
+Built after studying Anatomyka (13,000 structures, "related organs, vascular supply, innervation and
+syntopy", region isolation, labelling, posters) and the shared Dropbox video library.
+
+- **Every key structure now carries anatomy text.** Tap the heart, liver, kidney, brain, aorta, skull,
+  spine, quadriceps and ~30 more for: **Latin name**, **blood supply**, **nerve supply** and
+  **relations** (what it sits next to), plus **related structures** as one-tap chips that jump the
+  model to them. Text is written from standard anatomy sources; anything not covered says so.
+- **Region isolation.** Whole body / Head & neck / Back & spine / Chest / Abdomen / Pelvis / Arms /
+  Legs — one tap hides everything outside the region and frames it.
+- **Section plates.** Head, Chest, Abdomen and Pelvis plates cut the isolated region sagittally and
+  turn the camera square onto the cut, so it reads as an atlas section (brain, nasal cavity, tongue,
+  brainstem, cervical spine all visible in the head plate).
+- **Posters.** A Poster button renders the current view onto the app's dark background with a caption
+  and downloads a PNG; the last six are kept in a gallery in the Atlas tab.
+- **Custom colours.** Pick any colour for the selected structure (Anatomyka's personalised colouring);
+  Reset restores the anatomical tone.
+- **Labels on/off**, independent of the rig's labels.
+- **Programs tab.** The shared Dropbox folder was inventoried: **16 video programs** (NeuroGym, Happy
+  Rhythms, Back Pain Relief, Healthy Back Challenge, Osteo Yoga ×3, Fix Your Knees, Osteo Feet, Osteo
+  Feet Kids, Belly-Fat Osteo Yoga, Fat Burn Yoga, Prostate Relief, Face Lifting, Osteo Vision Fix,
+  Gentle Qigong, The Art of Speaking) with file counts, what each trains, a Dropbox link, and
+  **Show region on 3D model** which opens the Atlas on that body region. The videos stay in Dropbox.
+
+Version 3.1 in the header badge, title, footer, manifest and README.
+
+## What was new in v3.0 — the Atlas
 
 - **A full anatomical atlas** (new **Atlas** tab): skin, skeleton, muscles, **41 organs**, **blood
   vessels** and **nerves** — 128 separate named structures, 1.0 M triangles — in one model. Every

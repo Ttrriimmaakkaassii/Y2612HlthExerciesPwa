@@ -35,6 +35,14 @@ cat = json.load(open(ROOT / 'atlas' / 'catalog.json'))
 app['ATLAS'] = [{'key': c['key'], 'label': c['label'], 'system': c['system'],
                  'category': c['category'], 'color': c['color']} for c in cat]
 
+# anatomy reference text for the structure card (Latin name, blood/nerve supply, relations)
+info = json.load(open(BUILD / 'atlas-info.json'))
+app['ATLASINFO'] = {k: v for k, v in info.items() if not k.startswith('_')}
+
+# the user's own Dropbox video library, inventoried for the Programs tab
+progs = json.load(open(BUILD / 'programs.json'))
+app['PROGRAMS'] = progs['programs']
+
 tpl = open(BUILD / 'template.html').read()
 model_b64 = base64.b64encode(open(RIG / 'human-muscle-rig.glb', 'rb').read()).decode('ascii')
 

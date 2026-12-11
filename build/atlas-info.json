@@ -1,0 +1,590 @@
+{
+ "_note": "Educational anatomy reference text, written from standard anatomy sources. Not clinical guidance.",
+ "heart": {
+  "la": "Cor",
+  "supply": "Right and left coronary arteries, branching from the aortic root",
+  "nerve": "Cardiac plexus (sympathetic and parasympathetic fibres)",
+  "relations": "Between the lungs, behind the sternum, above the diaphragm; apex points to the left",
+  "related": [
+   "lung_l",
+   "lung_r",
+   "aorta",
+   "pulmonary_vessels",
+   "coronary_arteries",
+   "vena_cava_superior"
+  ]
+ },
+ "lung_l": {
+  "la": "Pulmo sinister",
+  "supply": "Pulmonary arteries; bronchial arteries from the descending aorta",
+  "nerve": "Pulmonary plexus (vagus and sympathetic fibres)",
+  "relations": "Left side of the thorax, two lobes; the heart sits in its cardiac notch",
+  "related": [
+   "lung_r",
+   "bronchi",
+   "trachea",
+   "heart",
+   "ribs_l",
+   "diaphragm"
+  ]
+ },
+ "lung_r": {
+  "la": "Pulmo dexter",
+  "supply": "Pulmonary arteries; bronchial arteries from the descending aorta",
+  "nerve": "Pulmonary plexus (vagus and sympathetic fibres)",
+  "relations": "Right side of the thorax, three lobes; behind the heart and vena cava",
+  "related": [
+   "lung_l",
+   "bronchi",
+   "trachea",
+   "heart",
+   "ribs_r",
+   "diaphragm"
+  ]
+ },
+ "brain": {
+  "la": "Cerebrum",
+  "supply": "Internal carotid arteries (anterior circulation) and vertebral arteries (posterior)",
+  "nerve": "Itself the central nervous system; cranial nerves arise from the brainstem",
+  "relations": "Inside the skull, above the cerebellum and brainstem, wrapped in three meninges",
+  "related": [
+   "cerebellum",
+   "brainstem",
+   "skull",
+   "pituitary",
+   "cranial_nerves"
+  ]
+ },
+ "cerebellum": {
+  "la": "Cerebellum",
+  "supply": "Superior, anterior inferior and posterior inferior cerebellar arteries",
+  "nerve": "Cerebellar peduncles connect it to the brainstem",
+  "relations": "Back of the skull, below the occipital lobes, behind the brainstem",
+  "related": [
+   "brain",
+   "brainstem",
+   "skull"
+  ]
+ },
+ "brainstem": {
+  "la": "Truncus encephali",
+  "supply": "Vertebrobasilar system",
+  "nerve": "Ten of the twelve cranial nerves emerge here",
+  "relations": "Continues as the spinal cord through the foramen magnum",
+  "related": [
+   "brain",
+   "cerebellum",
+   "spinal_cord",
+   "cranial_nerves",
+   "skull"
+  ]
+ },
+ "pituitary": {
+  "la": "Hypophysis",
+  "supply": "Superior and inferior hypophyseal arteries",
+  "nerve": "Hypothalamic fibres via the pituitary stalk",
+  "relations": "In the sella turcica of the sphenoid, below the hypothalamus, behind the eyes' crossing fibres",
+  "related": [
+   "brain",
+   "skull",
+   "eye_l",
+   "eye_r"
+  ]
+ },
+ "liver": {
+  "la": "Hepar",
+  "supply": "Hepatic artery proper for oxygen; portal vein for nutrient-rich blood",
+  "nerve": "Hepatic plexus (vagus and sympathetic)",
+  "relations": "Right upper abdomen under the diaphragm, over the stomach and right kidney",
+  "related": [
+   "gallbladder",
+   "stomach",
+   "colon",
+   "kidney_r",
+   "diaphragm",
+   "pancreas"
+  ]
+ },
+ "gallbladder": {
+  "la": "Vesica biliaris",
+  "supply": "Cystic artery",
+  "nerve": "Celiac plexus via the hepatic plexus",
+  "relations": "Under the right lobe of the liver, above the duodenum",
+  "related": [
+   "liver",
+   "pancreas",
+   "small_intestine",
+   "stomach"
+  ]
+ },
+ "stomach": {
+  "la": "Gaster",
+  "supply": "Left and right gastric arteries, short gastrics, gastro-omental arteries",
+  "nerve": "Vagus nerve (anterior and posterior trunks) and celiac plexus",
+  "relations": "Left upper abdomen, under the diaphragm, in front of the pancreas and spleen",
+  "related": [
+   "esophagus",
+   "liver",
+   "pancreas",
+   "spleen",
+   "small_intestine",
+   "diaphragm"
+  ]
+ },
+ "pancreas": {
+  "la": "Pancreas",
+  "supply": "Splenic, gastroduodenal and superior mesenteric branches",
+  "nerve": "Celiac and superior mesenteric plexuses",
+  "relations": "Behind the stomach, across the back of the abdomen, in front of the aorta and left kidney",
+  "related": [
+   "stomach",
+   "liver",
+   "kidney_l",
+   "spleen",
+   "small_intestine"
+  ]
+ },
+ "spleen": {
+  "la": "Splen",
+  "supply": "Splenic artery",
+  "nerve": "Celiac plexus",
+  "relations": "Left upper abdomen, behind the stomach, over the left kidney, under the diaphragm",
+  "related": [
+   "stomach",
+   "pancreas",
+   "kidney_l",
+   "colon",
+   "diaphragm"
+  ]
+ },
+ "kidney_l": {
+  "la": "Ren sinister",
+  "supply": "Left renal artery from the aorta",
+  "nerve": "Renal plexus (sympathetic T10–L1)",
+  "relations": "Back of the abdomen, behind the stomach and pancreas, in front of the 11th–12th ribs",
+  "related": [
+   "kidney_r",
+   "ureter_l",
+   "bladder",
+   "aorta",
+   "adrenal_l",
+   "vena_cava_inferior"
+  ]
+ },
+ "kidney_r": {
+  "la": "Ren dexter",
+  "supply": "Right renal artery from the aorta",
+  "nerve": "Renal plexus (sympathetic T10–L1)",
+  "relations": "Sits lower than the left because the liver pushes it down; behind the liver and colon",
+  "related": [
+   "kidney_l",
+   "ureter_r",
+   "bladder",
+   "aorta",
+   "adrenal_r",
+   "vena_cava_inferior"
+  ]
+ },
+ "colon": {
+  "la": "Intestinum crassum",
+  "supply": "Superior and inferior mesenteric arteries (with marginal artery collaterals)",
+  "nerve": "Vagus for the right side; pelvic splanchnic and hypogastric nerves for the left",
+  "relations": "Frames the abdomen, ascending on the right, transverse across, descending on the left into the pelvis",
+  "related": [
+   "small_intestine",
+   "stomach",
+   "kidney_l",
+   "bladder",
+   "pelvis"
+  ]
+ },
+ "small_intestine": {
+  "la": "Intestinum tenue",
+  "supply": "Superior mesenteric artery",
+  "nerve": "Superior mesenteric plexus and vagus",
+  "relations": "Coiled in the centre of the abdomen, framed by the colon, behind the abdominal wall",
+  "related": [
+   "colon",
+   "stomach",
+   "pancreas",
+   "aorta"
+  ]
+ },
+ "esophagus": {
+  "la": "Oesophagus",
+  "supply": "Esophageal branches of the aorta and left gastric artery",
+  "nerve": "Vagus nerve and esophageal plexus",
+  "relations": "From the throat down behind the trachea and heart, through the diaphragm into the stomach",
+  "related": [
+   "larynx",
+   "trachea",
+   "stomach",
+   "diaphragm",
+   "aorta"
+  ]
+ },
+ "trachea": {
+  "la": "Trachea",
+  "supply": "Inferior thyroid and bronchial arteries",
+  "nerve": "Vagus and recurrent laryngeal nerves",
+  "relations": "Front of the neck into the chest, in front of the esophagus, splitting into the bronchi",
+  "related": [
+   "larynx",
+   "bronchi",
+   "lung_l",
+   "lung_r",
+   "esophagus"
+  ]
+ },
+ "larynx": {
+  "la": "Larynx",
+  "supply": "Superior and inferior laryngeal arteries",
+  "nerve": "Superior and recurrent laryngeal nerves (vagus branches)",
+  "relations": "Front of the neck below the tongue, above the trachea",
+  "related": [
+   "trachea",
+   "pharynx",
+   "tongue",
+   "neck_muscles_l",
+   "neck_muscles_r"
+  ]
+ },
+ "bladder": {
+  "la": "Vesica urinaria",
+  "supply": "Superior and inferior vesical arteries",
+  "nerve": "Pelvic splanchnic nerves (parasympathetic) and hypogastric plexus",
+  "relations": "In the pelvis behind the pubic bone, in front of the rectum",
+  "related": [
+   "ureter_l",
+   "ureter_r",
+   "prostate",
+   "pelvis",
+   "kidney_l"
+  ]
+ },
+ "aorta": {
+  "la": "Aorta",
+  "supply": "Its own wall from the vasa vasorum",
+  "nerve": "Aortic plexus",
+  "relations": "Leaves the left ventricle, arches over the heart, runs down in front of the spine",
+  "related": [
+   "heart",
+   "coronary_arteries",
+   "arteries_thorax",
+   "arteries_abdomen",
+   "kidney_l",
+   "vena_cava_inferior"
+  ]
+ },
+ "vena_cava_superior": {
+  "la": "Vena cava superior",
+  "supply": "Drained by the right atrium",
+  "nerve": "Cardiac plexus nearby",
+  "relations": "Right side of the upper chest, formed by the two brachiocephalic veins",
+  "related": [
+   "heart",
+   "vena_cava_inferior",
+   "veins_thorax",
+   "veins_arm_r",
+   "veins_arm_l"
+  ]
+ },
+ "vena_cava_inferior": {
+  "la": "Vena cava inferior",
+  "supply": "Drained by the right atrium",
+  "nerve": "Celiac and aortic plexuses nearby",
+  "relations": "Runs up in front of the spine, to the right of the aorta, behind the liver",
+  "related": [
+   "heart",
+   "vena_cava_superior",
+   "kidney_r",
+   "liver",
+   "veins_abdomen"
+  ]
+ },
+ "coronary_arteries": {
+  "la": "Arteriae coronariae",
+  "supply": "Branch directly from the aortic root",
+  "nerve": "Cardiac plexus",
+  "relations": "Run in the grooves on the surface of the heart",
+  "related": [
+   "heart",
+   "aorta",
+   "pulmonary_vessels"
+  ]
+ },
+ "carotid_l": {
+  "la": "Arteria carotis communis sinistra",
+  "supply": "From the aortic arch on the left",
+  "nerve": "Carotid sinus reflex via the glossopharyngeal nerve",
+  "relations": "Side of the neck, in front of the spine, beside the trachea and jugular vein",
+  "related": [
+   "arteries_head",
+   "skull",
+   "brain",
+   "trachea"
+  ]
+ },
+ "carotid_r": {
+  "la": "Arteria carotis communis dextra",
+  "supply": "From the brachiocephalic trunk on the right",
+  "nerve": "Carotid sinus reflex via the glossopharyngeal nerve",
+  "relations": "Side of the neck, in front of the spine, beside the trachea and jugular vein",
+  "related": [
+   "arteries_head",
+   "skull",
+   "brain",
+   "trachea"
+  ]
+ },
+ "spinal_cord": {
+  "la": "Medulla spinalis",
+  "supply": "Anterior spinal artery and paired posterior spinal arteries",
+  "nerve": "31 pairs of spinal nerves leave between the vertebrae",
+  "relations": "Inside the vertebral canal, from the skull base to the first or second lumbar vertebra",
+  "related": [
+   "brainstem",
+   "spine_cervical",
+   "spine_thoracic",
+   "spine_lumbar",
+   "brain"
+  ]
+ },
+ "skull": {
+  "la": "Cranium",
+  "supply": "Middle meningeal artery and other branches of the external carotid",
+  "nerve": "Trigeminal, facial and other cranial nerves pass through its foramina",
+  "relations": "Sits on the cervical spine; the mandible is its only movable bone",
+  "related": [
+   "brain",
+   "mandible",
+   "teeth",
+   "spine_cervical",
+   "eye_l",
+   "eye_r"
+  ]
+ },
+ "mandible": {
+  "la": "Mandibula",
+  "supply": "Inferior alveolar artery",
+  "nerve": "Inferior alveolar nerve (mandibular division of the trigeminal)",
+  "relations": "Hinges on the temporal bone at the temporomandibular joint",
+  "related": [
+   "skull",
+   "teeth",
+   "salivary_glands",
+   "tongue"
+  ]
+ },
+ "spine_lumbar": {
+  "la": "Vertebrae lumbales",
+  "supply": "Lumbar arteries and their branches",
+  "nerve": "Lumbar spinal nerves and the lumbar plexus",
+  "relations": "Between the ribs and the sacrum, behind the abdominal organs, carrying most body weight",
+  "related": [
+   "spine_thoracic",
+   "pelvis",
+   "spinal_cord",
+   "abdominal_muscles",
+   "back_muscles_l",
+   "back_muscles_r"
+  ]
+ },
+ "pelvis": {
+  "la": "Pelvis",
+  "supply": "Internal iliac arteries and their branches",
+  "nerve": "Sacral plexus and coccygeal plexus",
+  "relations": "Ring between the spine and the legs; holds the bladder, rectum and reproductive organs",
+  "related": [
+   "spine_lumbar",
+   "femur_l",
+   "femur_r",
+   "bladder",
+   "pelvic_floor"
+  ]
+ },
+ "femur_r": {
+  "la": "Femur dextrum",
+  "supply": "Medial circumflex femoral artery (head and neck); perforating arteries (shaft)",
+  "nerve": "Femoral and sciatic nerves nearby",
+  "relations": "Hip socket to knee; the longest and strongest bone in the body",
+  "related": [
+   "pelvis",
+   "patella_r",
+   "lower_leg_r",
+   "quadriceps_r",
+   "hamstrings_r",
+   "gluteal_r"
+  ]
+ },
+ "femur_l": {
+  "la": "Femur sinistrum",
+  "supply": "Medial circumflex femoral artery (head and neck); perforating arteries (shaft)",
+  "nerve": "Femoral and sciatic nerves nearby",
+  "relations": "Hip socket to knee; the longest and strongest bone in the body",
+  "related": [
+   "pelvis",
+   "patella_l",
+   "lower_leg_l",
+   "quadriceps_l",
+   "hamstrings_l",
+   "gluteal_l"
+  ]
+ },
+ "ribs_l": {
+  "la": "Costae sinistrae",
+  "supply": "Posterior and anterior intercostal arteries",
+  "nerve": "Intercostal nerves",
+  "relations": "Curve from the thoracic spine to the sternum, protecting the heart and lungs",
+  "related": [
+   "ribs_r",
+   "sternum",
+   "spine_thoracic",
+   "lung_l",
+   "intercostals_l"
+  ]
+ },
+ "sternum": {
+  "la": "Sternum",
+  "supply": "Internal thoracic artery",
+  "nerve": "Intercostal nerves",
+  "relations": "Front centre of the chest, in front of the heart; the ribs and collarbones attach here",
+  "related": [
+   "ribs_l",
+   "ribs_r",
+   "clavicle_l",
+   "clavicle_r",
+   "heart"
+  ]
+ },
+ "diaphragm": {
+  "la": "Diaphragma",
+  "supply": "Phrenic arteries, intercostal branches and inferior phrenic arteries",
+  "nerve": "Phrenic nerve (C3–C5) — hence 'C3, 4, 5 keeps the diaphragm alive'",
+  "relations": "Dome under the lungs, above the liver, stomach and spleen",
+  "related": [
+   "lung_l",
+   "lung_r",
+   "liver",
+   "stomach",
+   "ribs_l",
+   "ribs_r"
+  ]
+ },
+ "abdominal_muscles": {
+  "la": "Musculi abdominis",
+  "supply": "Lower intercostal, subcostal, iliohypogastric and ilioinguinal arteries",
+  "nerve": "Thoracoabdominal nerves (T7–T12) and iliohypogastric/ilioinguinal nerves",
+  "relations": "Front and sides of the abdomen, from the ribs to the pelvis",
+  "related": [
+   "pelvic_floor",
+   "back_muscles_l",
+   "ribs_l",
+   "pelvis",
+   "spine_lumbar"
+  ]
+ },
+ "quadriceps_l": {
+  "la": "Musculus quadriceps femoris sinistri",
+  "supply": "Femoral artery and its deep branch",
+  "nerve": "Femoral nerve (L2–L4)",
+  "relations": "Front of the thigh; its tendon wraps the kneecap and inserts on the tibia",
+  "related": [
+   "patella_l",
+   "femur_l",
+   "lower_leg_l",
+   "hamstrings_l",
+   "gluteal_l"
+  ]
+ },
+ "gluteal_l": {
+  "la": "Musculi glutei sinistri",
+  "supply": "Superior and inferior gluteal arteries",
+  "nerve": "Superior and inferior gluteal nerves (L4–S2)",
+  "relations": "Back of the pelvis; the largest muscle in the body is gluteus maximus",
+  "related": [
+   "pelvis",
+   "femur_l",
+   "hamstrings_l",
+   "back_muscles_l",
+   "hip_l"
+  ]
+ },
+ "hamstrings_l": {
+  "la": "Musculi ischiocrurales sinistri",
+  "supply": "Perforating branches of the deep femoral artery",
+  "nerve": "Sciatic nerve (tibial division, L5–S2)",
+  "relations": "Back of the thigh, from the sitting bone to the knee",
+  "related": [
+   "gluteal_l",
+   "femur_l",
+   "lower_leg_l",
+   "quadriceps_l",
+   "knee_l"
+  ]
+ },
+ "chest_muscles_l": {
+  "la": "Musculus pectoralis major sinister",
+  "supply": "Pectoral branch of the thoracoacromial artery and internal thoracic branches",
+  "nerve": "Medial and lateral pectoral nerves (C5–T1)",
+  "relations": "Front of the chest, from the collarbone and sternum to the upper arm",
+  "related": [
+   "chest_muscles_r",
+   "sternum",
+   "clavicle_l",
+   "deltoid_l",
+   "ribs_l"
+  ]
+ },
+ "deltoid_l": {
+  "la": "Musculus deltoideus sinister",
+  "supply": "Posterior circumflex humeral artery and deltoid branch of thoracoacromial artery",
+  "nerve": "Axillary nerve (C5–C6)",
+  "relations": "Caps the shoulder, from collarbone and shoulder blade to the upper arm",
+  "related": [
+   "chest_muscles_l",
+   "upper_arm_muscles_l",
+   "clavicle_l",
+   "scapula_l",
+   "shoulder_l"
+  ]
+ },
+ "upper_arm_muscles_l": {
+  "la": "Musculi brachii sinistri",
+  "supply": "Brachial artery",
+  "nerve": "Musculocutaneous, radial and ulnar nerves",
+  "relations": "Around the humerus; biceps in front, triceps behind",
+  "related": [
+   "humerus_l",
+   "deltoid_l",
+   "forearm_muscles_l",
+   "elbow_l"
+  ]
+ },
+ "calf_l": {
+  "la": "Musculi cruris posteriores sinistri",
+  "supply": "Popliteal and posterior tibial arteries",
+  "nerve": "Tibial nerve (S1–S2)",
+  "relations": "Back of the lower leg; the Achilles tendon anchors them to the heel",
+  "related": [
+   "lower_leg_l",
+   "foot_l",
+   "ankle_l",
+   "shin_muscles_l",
+   "hamstrings_l"
+  ]
+ },
+ "back_muscles_l": {
+  "la": "Musculi dorsi sinistri",
+  "supply": "Dorsal branches of intercostal and lumbar arteries",
+  "nerve": "Posterior rami of spinal nerves; latissimus by the thoracodorsal nerve",
+  "relations": "From the pelvis to the neck, layered over the ribs and spine",
+  "related": [
+   "back_muscles_r",
+   "spine_lumbar",
+   "spine_thoracic",
+   "pelvis",
+   "ribs_l"
+  ]
+ }
+}

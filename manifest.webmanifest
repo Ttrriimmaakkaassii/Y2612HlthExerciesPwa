@@ -1,7 +1,7 @@
 {
   "name": "Y2612 Health Exercises — 3D Anatomy Studio & Atlas",
   "short_name": "Y2612 Health",
-  "description": "Interactive 3D muscle, movement and full-body anatomy atlas v3.0: skin, bones, 206 individual muscles, 41 muscle groups, organs, blood vessels and nerves; cross-section cuts, layer/fade/isolate, 30 exercises with muscle roles, stretch explorer, peel and injury/pregnancy guidance.",
+  "description": "Interactive 3D muscle, movement and full-body anatomy atlas v3.1: skin, bones, 206 individual muscles, organs, vessels and nerves; region isolation, sagittal/coronal/transverse sections, blood and nerve supply for each structure, custom colours, saved posters, 30 exercises, and a Programs tab indexing the shared Dropbox library.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
@@ -35,5 +35,5 @@
       "purpose": "maskable"
     }
   ],
-  "version": "3.0.0"
+  "version": "3.1.0"
 }
